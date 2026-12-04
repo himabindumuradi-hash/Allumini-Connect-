@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Activity logs')}"></head>
+<body class="app-body">
+<div th:replace="~{fragments/layout :: appHeader}"></div>
+
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <main class="app-main">
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <div class="page-head">
+            <div>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a th:href="@{/admin/dashboard}">Administration</a></li>
+                        <li class="breadcrumb-item active">Activity logs</li>
+                    </ol>
+                </nav>
+                <h1 class="page-title mt-1">Activity logs</h1>
+                <p class="page-sub">A chronological record of engagement across the platform.</p>
+            </div>
+            <a class="btn btn-ghost" th:href="@{/admin/dashboard}"><i class="bi bi-speedometer2"></i> Dashboard</a>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="section-title">Recent activity</h2>
+                        <span class="badge badge-soft-info" th:text="${#lists.size(activity)} + ' entries'">0 entries</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="timeline" th:if="${not #lists.isEmpty(activity)}">
+                            <div class="timeline-item" th:each="log : ${activity}">
+                                <div class="when" th:text="${#temporals.format(log.createdAt, 'dd MMM yyyy · h:mm a')}">Time</div>
+                                <div class="what" th:text="${log.activityDescription}">Activity</div>
+                                <div class="where" th:if="${log.user != null}">
+                                    <a th:href="@{/profile/{id}(id=${log.user.id})}" th:text="${log.user.fullName}">User</a>
+                                    <span class="dot-sep"></span>
+                                    <span class="badge badge-soft-neutral" th:text="${log.activityType}">TYPE</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="empty-state" th:if="${#lists.isEmpty(activity)}">
+                            <div class="icon"><i class="bi bi-activity"></i></div>
+                            <h5>No activity recorded</h5>
+                            <p class="mb-0">Engagement events will appear here as members use the platform.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h2 class="section-title">This week</h2>
+                    </div>
+                    <div class="card-body text-center">
+                        <div class="stat-value" style="font-size:2.4rem;" th:text="${weeklyCount}">0</div>
+                        <div class="stat-label">activities logged</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header"><h2 class="section-title">Activity mix</h2></div>
+                    <div class="card-body">
+                        <div th:each="row : ${breakdown}" class="mb-3">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <span class="fs-13 fw-600 text-navy" th:text="${row[0]}">TYPE</span>
+                                <span class="fs-12 text-muted" th:text="${row[1]}">0</span>
+                            </div>
+                            <div class="progress-thin">
+                                <div class="progress-bar" style="width: 100%; opacity: .75;"></div>
+                            </div>
+                        </div>
+                        <div class="text-muted fs-13 text-center py-3" th:if="${#lists.isEmpty(breakdown)}">
+                            No activity has been logged yet.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<div th:replace="~{fragments/layout :: confirmModal}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

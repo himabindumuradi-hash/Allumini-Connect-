@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Create account')}"></head>
+<body class="app-body">
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<div class="auth-page">
+    <aside class="auth-aside">
+        <a class="brand" th:href="@{/}">
+            <span class="brand-mark"><i class="bi bi-mortarboard-fill"></i></span>
+            <span>
+                <span class="brand-name d-block">AlumniConnect</span>
+                <span class="brand-tag">University Network</span>
+            </span>
+        </a>
+
+        <div>
+            <h2>One network.<br>Every stage of your career.</h2>
+            <p class="mt-3 mb-0">
+                Join thousands of students and alumni who share opportunities, advice and the
+                occasional late-night debugging story. Your university community is one click away.
+            </p>
+            <div class="d-flex flex-column gap-2 mt-4">
+                <div class="d-flex align-items-center gap-2 fs-13" style="color:#d7e7f5;">
+                    <i class="bi bi-check-circle-fill" style="color:#7dd3fc;"></i> Verified alumni directory
+                </div>
+                <div class="d-flex align-items-center gap-2 fs-13" style="color:#d7e7f5;">
+                    <i class="bi bi-check-circle-fill" style="color:#7dd3fc;"></i> Mentorship matched to your goals
+                </div>
+                <div class="d-flex align-items-center gap-2 fs-13" style="color:#d7e7f5;">
+                    <i class="bi bi-check-circle-fill" style="color:#7dd3fc;"></i> Internships posted by alumni
+                </div>
+            </div>
+        </div>
+
+        <div class="auth-quote">
+            <p class="mb-3">
+                “I posted a role on a Friday and had three strong applications by Monday. The
+                university network is the best hiring channel we have.”
+            </p>
+            <div class="who">
+                <div class="avatar avatar-sm" style="background: rgba(255,255,255,.2); border-color: rgba(255,255,255,.3);">MK</div>
+                <div>
+                    <strong>Meera Krishnan</strong>
+                    <span>Design Lead · Class of 2019</span>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <main class="auth-main">
+        <div class="auth-card" style="max-width: 520px;">
+            <a class="brand d-inline-flex d-lg-none mb-4" th:href="@{/}">
+                <span class="brand-mark"><i class="bi bi-mortarboard-fill"></i></span>
+                <span>
+                    <span class="brand-name d-block">AlumniConnect</span>
+                    <span class="brand-tag">University Network</span>
+                </span>
+            </a>
+
+            <h1 class="auth-title">Create your account</h1>
+            <p class="auth-sub">It takes less than two minutes. No fees, ever.</p>
+
+            <form th:action="@{/register}" th:object="${registerForm}" method="post" novalidate id="registerForm">
+                <div class="mb-3">
+                    <label class="form-label">I am joining as</label>
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <label class="role-choice card p-3 h-100" th:classappend="${registerForm.role != null and registerForm.role.name() == 'STUDENT'} ? 'selected'">
+                                <input class="form-check-input d-none" type="radio" th:field="*{role}"
+                                       th:value="${T(com.alumniconnect.entity.enums.Role).STUDENT}" id="roleStudent">
+                                <span class="d-flex align-items-center gap-2">
+                                    <span class="icon-tile bg-soft-blue"><i class="bi bi-mortarboard"></i></span>
+                                    <span>
+                                        <span class="d-block fw-700 text-navy fs-14">Student</span>
+                                        <span class="d-block fs-12 text-muted">Looking for guidance</span>
+                                    </span>
+                                </span>
+                            </label>
+                        </div>
+                        <div class="col-6">
+                            <label class="role-choice card p-3 h-100" th:classappend="${registerForm.role != null and registerForm.role.name() == 'ALUMNI'} ? 'selected'">
+                                <input class="form-check-input d-none" type="radio" th:field="*{role}"
+                                       th:value="${T(com.alumniconnect.entity.enums.Role).ALUMNI}" id="roleAlumni">
+                                <span class="d-flex align-items-center gap-2">
+                                    <span class="icon-tile bg-soft-purple"><i class="bi bi-briefcase"></i></span>
+                                    <span>
+                                        <span class="d-block fw-700 text-navy fs-14">Alumni</span>
+                                        <span class="d-block fs-12 text-muted">Ready to give back</span>
+                                    </span>
+                                </span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="text-danger fs-12 mt-1" th:if="${#fields.hasErrors('role')}" th:errors="*{role}">Role error</div>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label class="form-label" for="fullName">Full name</label>
+                        <input type="text" class="form-control" th:field="*{fullName}" id="fullName"
+                               placeholder="e.g. Aarav Gupta" autocomplete="name">
+                        <div class="text-danger fs-12 mt-1" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></div>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label" for="email">Email address</label>
+                        <input type="email" class="form-control" th:field="*{email}" id="email"
+                               placeholder="you@university.edu" autocomplete="email">
+                        <div class="form-text">Use your university or personal email — you will sign in with it.</div>
+                        <div class="text-danger fs-12 mt-1" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="password">Password</label>
+                        <div class="position-relative">
+                            <input type="password" class="form-control" th:field="*{password}" id="password"
+                                   placeholder="At least 8 characters" autocomplete="new-password">
+                            <button type="button" class="password-toggle" data-toggle-password="password" aria-label="Show password">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </div>
+                        <div class="text-danger fs-12 mt-1" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="confirmPassword">Confirm password</label>
+                        <input type="password" class="form-control" th:field="*{confirmPassword}" id="confirmPassword"
+                               placeholder="Repeat your password" autocomplete="new-password">
+                        <div class="text-danger fs-12 mt-1" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></div>
+                    </div>
+                    <div class="col-md-7">
+                        <label class="form-label" for="department">Department</label>
+                        <input type="text" class="form-control" th:field="*{department}" id="department"
+                               placeholder="e.g. Computer Science">
+                        <div class="text-danger fs-12 mt-1" th:if="${#fields.hasErrors('department')}" th:errors="*{department}"></div>
+                    </div>
+                    <div class="col-md-5">
+                        <label class="form-label" for="graduationYear">Graduation year</label>
+                        <input type="number" class="form-control" th:field="*{graduationYear}" id="graduationYear"
+                               placeholder="2026" min="1950" max="2100">
+                        <div class="text-danger fs-12 mt-1" th:if="${#fields.hasErrors('graduationYear')}" th:errors="*{graduationYear}"></div>
+                    </div>
+
+                    <div class="col-12 student-only" id="enrollmentBlock">
+                        <label class="form-label" for="enrollmentNumber">Enrollment number</label>
+                        <input type="text" class="form-control" th:field="*{enrollmentNumber}" id="enrollmentNumber"
+                               placeholder="e.g. 2022CS1042">
+                        <div class="text-danger fs-12 mt-1" th:if="${#fields.hasErrors('enrollmentNumber')}" th:errors="*{enrollmentNumber}"></div>
+                    </div>
+
+                    <div class="col-12 alumni-only" id="alumniIdBlock">
+                        <label class="form-label" for="alumniIdentification">Alumni identification</label>
+                        <input type="text" class="form-control" th:field="*{alumniIdentification}" id="alumniIdentification"
+                               placeholder="Graduation certificate ID, roll number or LinkedIn URL">
+                        <div class="form-text">Used by administrators to verify your alumni status.</div>
+                        <div class="text-danger fs-12 mt-1" th:if="${#fields.hasErrors('alumniIdentification')}" th:errors="*{alumniIdentification}"></div>
+                    </div>
+                </div>
+
+                <div class="form-check mt-4">
+                    <input class="form-check-input" type="checkbox" th:field="*{termsAccepted}" id="termsAccepted">
+                    <label class="form-check-label" for="termsAccepted">
+                        I agree to the community guidelines and privacy policy.
+                    </label>
+                    <div class="text-danger fs-12 mt-1" th:if="${#fields.hasErrors('termsAccepted')}" th:errors="*{termsAccepted}"></div>
+                </div>
+
+                <button type="submit" class="btn btn-brand w-100 btn-lg mt-4">
+                    Create account <i class="bi bi-arrow-right"></i>
+                </button>
+            </form>
+
+            <div class="auth-divider">Already a member?</div>
+            <a class="btn btn-ghost w-100" th:href="@{/login}"><i class="bi bi-box-arrow-in-right"></i> Sign in</a>
+        </div>
+    </main>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script>
+    (function () {
+        const studentBlock = document.getElementById('enrollmentBlock');
+        const alumniBlock = document.getElementById('alumniIdBlock');
+        const radios = document.querySelectorAll('input[name="role"]');
+        function sync() {
+            const selected = document.querySelector('input[name="role"]:checked');
+            const isAlumni = selected && selected.value === 'ALUMNI';
+            if (studentBlock) studentBlock.style.display = isAlumni ? 'none' : '';
+            if (alumniBlock) alumniBlock.style.display = isAlumni ? '' : 'none';
+            document.querySelectorAll('.role-choice').forEach((card) => {
+                const input = card.querySelector('input[type="radio"]');
+                card.classList.toggle('selected', input && input.checked);
+            });
+        }
+        radios.forEach((radio) => radio.addEventListener('change', sync));
+        sync();
+    })();
+</script>
+</body>
+</html>

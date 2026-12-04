@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Admin dashboard')}"></head>
+<body class="app-body">
+<div th:replace="~{fragments/layout :: appHeader}"></div>
+
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <main class="app-main">
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <div class="page-head">
+            <div>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb"><li class="breadcrumb-item active">Administration</li></ol>
+                </nav>
+                <h1 class="page-title mt-1">Platform overview</h1>
+                <p class="page-sub">A live snapshot of the AlumniConnect community.</p>
+            </div>
+            <div class="d-flex gap-2">
+                <a class="btn btn-ghost" th:href="@{/admin/reports}">
+                    <i class="bi bi-flag"></i> Reports
+                    <span class="badge badge-soft-danger ms-1" th:if="${stats.openReports > 0}" th:text="${stats.openReports}">2</span>
+                </a>
+                <a class="btn btn-brand" th:href="@{/admin/users}"><i class="bi bi-people"></i> Manage users</a>
+            </div>
+        </div>
+
+        <div class="hero-welcome mb-4" style="background: linear-gradient(120deg, #102c4d 0%, #2c3f7a 60%, #5b4a9e 100%);">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 position-relative" style="z-index:1;">
+                <div>
+                    <span class="badge mb-2" style="background:rgba(255,255,255,.16);color:#fff;">ADMINISTRATOR</span>
+                    <h2>Everything is running smoothly</h2>
+                    <p>
+                        <span th:text="${stats.newUsersThisWeek}">0</span> new members this week ·
+                        <span th:text="${stats.pendingVerifications}">0</span> alumni awaiting verification ·
+                        <span th:text="${stats.openReports}">0</span> open reports
+                    </p>
+                </div>
+                <div class="d-flex gap-2 flex-wrap">
+                    <a class="btn btn-light fw-600" th:href="@{/admin/events/new}"><i class="bi bi-calendar-plus"></i> Create event</a>
+                    <a class="btn btn-outline-light fw-600" th:href="@{/admin/activity}"><i class="bi bi-activity"></i> Activity logs</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="stat-grid mb-3">
+            <div class="stat-card">
+                <span class="stat-icon bg-soft-blue"><i class="bi bi-mortarboard"></i></span>
+                <div>
+                    <div class="stat-value" th:text="${stats.totalStudents}">0</div>
+                    <div class="stat-label">Students</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <span class="stat-icon bg-soft-purple"><i class="bi bi-briefcase"></i></span>
+                <div>
+                    <div class="stat-value" th:text="${stats.totalAlumni}">0</div>
+                    <div class="stat-label">Alumni</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <span class="stat-icon bg-soft-green"><i class="bi bi-person-check"></i></span>
+                <div>
+                    <div class="stat-value" th:text="${stats.activeUsers}">0</div>
+                    <div class="stat-label">Active accounts</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <span class="stat-icon bg-soft-orange"><i class="bi bi-diagram-3"></i></span>
+                <div>
+                    <div class="stat-value" th:text="${stats.totalConnections}">0</div>
+                    <div class="stat-label">Connections</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="stat-grid mb-4">
+            <div class="stat-card">
+                <span class="stat-icon bg-soft-blue"><i class="bi bi-briefcase"></i></span>
+                <div>
+                    <div class="stat-value" th:text="${stats.openJobs}">0</div>
+                    <div class="stat-label">Open opportunities</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <span class="stat-icon bg-soft-purple"><i class="bi bi-calendar-event"></i></span>
+                <div>
+                    <div class="stat-value" th:text="${stats.upcomingEvents}">0</div>
+                    <div class="stat-label">Upcoming events</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <span class="stat-icon bg-soft-green"><i class="bi bi-chat-square-text"></i></span>
+                <div>
+                    <div class="stat-value" th:text="${stats.totalPosts}">0</div>
+                    <div class="stat-label">Forum posts</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <span class="stat-icon bg-soft-orange"><i class="bi bi-file-earmark-person"></i></span>
+                <div>
+                    <div class="stat-value" th:text="${stats.totalApplications}">0</div>
+                    <div class="stat-label">Job applications</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <!-- Pending verifications -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <div>
+                            <h2 class="section-title"><i class="bi bi-patch-check text-royal me-1"></i> Alumni awaiting verification</h2>
+                            <p class="section-sub">Confirm alumni status to unlock their verified badge.</p>
+                        </div>
+                        <a class="btn btn-soft btn-sm" th:href="@{/admin/users(status='ACTIVE')}">All users</a>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive" th:if="${not #lists.isEmpty(pendingAlumni)}">
+                            <table class="table table-hover align-middle">
+                                <thead>
+                                <tr>
+                                    <th>Alumni</th>
+                                    <th>Company</th>
+                                    <th>Class</th>
+                                    <th>Requested</th>
+                                    <th class="text-end">Action</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="profile : ${pendingAlumni}">
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <div th:replace="~{fragments/layout :: avatar(${profile.user}, 'sm')}"></div>
+                                            <div class="min-w-0">
+                                                <a class="fw-600 text-navy d-block" th:href="@{/profile/{id}(id=${profile.user.id})}"
+                                                   th:text="${profile.user.fullName}">Name</a>
+                                                <span class="fs-12 text-muted" th:text="${profile.user.email}">Email</span>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="fs-13" th:text="${profile.jobTitle}">Title</span>
+                                        <div class="fs-12 text-muted" th:text="${profile.currentCompany}">Company</div>
+                                    </td>
+                                    <td><span class="badge badge-soft-neutral" th:text="${profile.graduationYear}">2015</span></td>
+                                    <td class="fs-12 text-muted" th:text="${#temporals.format(profile.createdAt, 'dd MMM yyyy')}">Date</td>
+                                    <td class="text-end">
+                                        <div class="d-flex gap-1 justify-content-end">
+                                            <form th:action="@{/admin/users/{id}/verify(id=${profile.user.id})}" method="post">
+                                                <input type="hidden" name="status" value="VERIFIED">
+                                                <button class="btn btn-brand btn-sm" type="submit"><i class="bi bi-check2"></i> Verify</button>
+                                            </form>
+                                            <form th:action="@{/admin/users/{id}/verify(id=${profile.user.id})}" method="post"
+                                                  data-confirm="Reject this alumni verification request?">
+                                                <input type="hidden" name="status" value="REJECTED">
+                                                <button class="btn btn-ghost btn-sm" type="submit">Reject</button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="empty-state py-3" th:if="${#lists.isEmpty(pendingAlumni)}">
+                            <div class="icon"><i class="bi bi-patch-check"></i></div>
+                            <h5>No pending verifications</h5>
+                            <p class="mb-0">Every alumni profile has been reviewed.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Open reports -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <div>
+                            <h2 class="section-title"><i class="bi bi-flag text-royal me-1"></i> Open content reports</h2>
+                            <p class="section-sub">Community flags that need a moderator's decision.</p>
+                        </div>
+                        <a class="btn btn-soft btn-sm" th:href="@{/admin/reports}">Report centre</a>
+                    </div>
+                    <div class="card-body">
+                        <div th:each="report : ${openReports}" class="list-row align-items-start">
+                            <span class="icon-tile bg-soft-red"><i class="bi bi-flag"></i></span>
+                            <div class="flex-grow-1 min-w-0">
+                                <div class="title" th:text="${report.reason}">Reason</div>
+                                <div class="meta truncate-2" th:text="${report.details != null ? report.details : 'No additional details provided.'}">Details</div>
+                                <div class="fs-12 text-muted mt-1">
+                                    Reported by <span th:text="${report.reporter.fullName}">User</span> ·
+                                    <span th:text="${#temporals.format(report.createdAt, 'dd MMM, h:mm a')}">Time</span>
+                                </div>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <form th:action="@{/admin/reports/{id}/resolve(id=${report.id})}" method="post">
+                                    <button class="btn btn-brand btn-sm" type="submit">Resolve</button>
+                                </form>
+                                <form th:action="@{/admin/reports/{id}/dismiss(id=${report.id})}" method="post">
+                                    <button class="btn btn-ghost btn-sm" type="submit">Dismiss</button>
+                                </form>
+                            </div>
+                        </div>
+                        <div class="empty-state py-3" th:if="${#lists.isEmpty(openReports)}">
+                            <p class="mb-0">No open reports. The community is behaving.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent users -->
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h2 class="section-title"><i class="bi bi-people text-royal me-1"></i> Newest members</h2>
+                            <p class="section-sub">The latest accounts to join the network.</p>
+                        </div>
+                        <a class="btn btn-soft btn-sm" th:href="@{/admin/users}">Manage users</a>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle">
+                                <thead>
+                                <tr><th>Member</th><th>Role</th><th>Status</th><th>Joined</th><th></th></tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="user : ${recentUsers}">
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <div th:replace="~{fragments/layout :: avatar(${user}, 'xs')}"></div>
+                                            <div>
+                                                <span class="fw-600 text-navy d-block" th:text="${user.fullName}">Name</span>
+                                                <span class="fs-12 text-muted" th:text="${user.email}">Email</span>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td><span class="badge badge-soft-info" th:text="${user.role.label}">Student</span></td>
+                                    <td>
+                                        <span class="badge" th:classappend="${user.active} ? 'badge-soft-success' : 'badge-soft-neutral'"
+                                              th:text="${user.active ? 'Active' : 'Inactive'}">Active</span>
+                                    </td>
+                                    <td class="fs-12 text-muted" th:text="${#temporals.format(user.createdAt, 'dd MMM yyyy')}">Date</td>
+                                    <td class="text-end"><a class="btn btn-ghost btn-sm" th:href="@{/profile/{id}(id=${user.id})}">View</a></td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <!-- Activity breakdown -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h2 class="section-title">Activity mix</h2>
+                        <span class="fs-12 text-muted">All time</span>
+                    </div>
+                    <div class="card-body">
+                        <div th:each="row : ${activityBreakdown}" class="mb-3">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <span class="fs-13 fw-600 text-navy" th:text="${row[0]}">TYPE</span>
+                                <span class="fs-12 text-muted" th:text="${row[1]}">0</span>
+                            </div>
+                            <div class="progress-thin">
+                                <div class="progress-bar" style="width: 100%; opacity: .75;"></div>
+                            </div>
+                        </div>
+                        <div class="text-muted fs-13 text-center py-3" th:if="${#lists.isEmpty(activityBreakdown)}">
+                            No activity has been logged yet.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent activity -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h2 class="section-title">Recent activity</h2>
+                        <a class="fs-12 fw-600" th:href="@{/admin/activity}">All logs</a>
+                    </div>
+                    <div class="card-body">
+                        <div th:each="log : ${recentActivity}" class="list-row">
+                            <span class="icon-tile bg-soft-blue" style="width:32px;height:32px;font-size:.8rem;">
+                                <i class="bi bi-activity"></i>
+                            </span>
+                            <div class="flex-grow-1 min-w-0">
+                                <div class="fs-13" th:text="${log.activityDescription}">Activity</div>
+                                <div class="meta" th:text="${#temporals.format(log.createdAt, 'dd MMM, h:mm a')}">Time</div>
+                            </div>
+                        </div>
+                        <div class="text-muted fs-13 py-3 text-center" th:if="${#lists.isEmpty(recentActivity)}">
+                            No activity logged yet.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick actions -->
+                <div class="card">
+                    <div class="card-header"><h2 class="section-title">Quick actions</h2></div>
+                    <div class="card-body d-flex flex-column gap-2">
+                        <a class="btn btn-ghost justify-content-start" th:href="@{/admin/events/new}"><i class="bi bi-calendar-plus"></i> Create an event</a>
+                        <a class="btn btn-ghost justify-content-start" th:href="@{/admin/jobs}"><i class="bi bi-briefcase"></i> Moderate job posts</a>
+                        <a class="btn btn-ghost justify-content-start" th:href="@{/admin/posts}"><i class="bi bi-chat-square-text"></i> Moderate forum content</a>
+                        <a class="btn btn-ghost justify-content-start" th:href="@{/admin/users}"><i class="bi bi-person-gear"></i> Manage accounts</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<div th:replace="~{fragments/layout :: confirmModal}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

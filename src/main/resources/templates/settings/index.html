@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Settings')}"></head>
+<body class="app-body">
+<div th:replace="~{fragments/layout :: appHeader}"></div>
+
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <main class="app-main">
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <div class="page-head">
+            <div>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a th:href="@{/dashboard}">Dashboard</a></li>
+                        <li class="breadcrumb-item active">Settings</li>
+                    </ol>
+                </nav>
+                <h1 class="page-title mt-1">Account settings</h1>
+                <p class="page-sub">Manage your account security and review your profile strength.</p>
+            </div>
+            <a class="btn btn-ghost" th:href="@{/profile/{id}(id=${currentUser.id})}"><i class="bi bi-person"></i> View profile</a>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="card mb-4">
+                    <div class="card-header"><h2 class="section-title">Account</h2></div>
+                    <div class="card-body">
+                        <div class="d-flex flex-wrap align-items-center gap-3">
+                            <div th:replace="~{fragments/layout :: avatar(${currentUser}, 'lg')}"></div>
+                            <div class="flex-grow-1 min-w-0">
+                                <h2 class="section-title mb-1" th:text="${currentUser.fullName}">Name</h2>
+                                <p class="section-sub mb-1" th:text="${currentUser.email}">email</p>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <span class="badge badge-soft-info" th:text="${currentUser.role.label}">Role</span>
+                                    <span class="badge badge-soft-success" th:if="${currentUser.active}">Active account</span>
+                                    <span class="badge badge-soft-neutral" th:unless="${currentUser.active}">Inactive</span>
+                                </div>
+                            </div>
+                            <a class="btn btn-ghost" th:href="@{/profile/edit}"><i class="bi bi-pencil"></i> Edit profile</a>
+                        </div>
+
+                        <div class="divider"></div>
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <div class="fs-12 text-muted">Member since</div>
+                                <div class="fs-13 fw-600 text-navy" th:text="${#temporals.format(currentUser.createdAt, 'dd MMMM yyyy')}">Date</div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="fs-12 text-muted">Last sign-in</div>
+                                <div class="fs-13 fw-600 text-navy"
+                                     th:text="${currentUser.lastLoginAt != null ? #temporals.format(currentUser.lastLoginAt, 'dd MMMM yyyy, h:mm a') : 'This is your first session'}">Date</div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="fs-12 text-muted">Account role</div>
+                                <div class="fs-13 fw-600 text-navy" th:text="${currentUser.role.label}">Role</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h2 class="section-title"><i class="bi bi-shield-lock text-royal me-1"></i> Change password</h2>
+                            <p class="section-sub">Use at least 8 characters with a letter and a number.</p>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <form th:action="@{/settings/password}" th:object="${passwordChangeForm}" method="post" novalidate>
+                            <div class="row g-3">
+                                <div class="col-12">
+                                    <label class="form-label" for="currentPassword">Current password</label>
+                                    <div class="input-group">
+                                        <input type="password" class="form-control" th:field="*{currentPassword}" id="currentPassword"
+                                               autocomplete="current-password" placeholder="Enter your current password">
+                                        <button class="btn btn-ghost" type="button" data-toggle-password="currentPassword" aria-label="Show password">
+                                            <i class="bi bi-eye"></i>
+                                        </button>
+                                    </div>
+                                    <div class="text-danger fs-12 mt-1" th:if="${#fields.hasErrors('currentPassword')}" th:errors="*{currentPassword}"></div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label" for="newPassword">New password</label>
+                                    <div class="input-group">
+                                        <input type="password" class="form-control" th:field="*{newPassword}" id="newPassword"
+                                               autocomplete="new-password" placeholder="At least 8 characters">
+                                        <button class="btn btn-ghost" type="button" data-toggle-password="newPassword" aria-label="Show password">
+                                            <i class="bi bi-eye"></i>
+                                        </button>
+                                    </div>
+                                    <div class="text-danger fs-12 mt-1" th:if="${#fields.hasErrors('newPassword')}" th:errors="*{newPassword}"></div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label" for="confirmPassword">Confirm new password</label>
+                                    <div class="input-group">
+                                        <input type="password" class="form-control" th:field="*{confirmPassword}" id="confirmPassword"
+                                               autocomplete="new-password" placeholder="Repeat the new password">
+                                        <button class="btn btn-ghost" type="button" data-toggle-password="confirmPassword" aria-label="Show password">
+                                            <i class="bi bi-eye"></i>
+                                        </button>
+                                    </div>
+                                    <div class="text-danger fs-12 mt-1" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></div>
+                                </div>
+                            </div>
+                            <button class="btn btn-brand mt-3" type="submit"><i class="bi bi-shield-check"></i> Update password</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card mb-4">
+                    <div class="card-header"><h2 class="section-title">Profile strength</h2></div>
+                    <div class="card-body text-center">
+                        <div class="progress-ring mx-auto" th:attr="data-percent=${completion != null ? completion.percentage : 0}">
+                            <div class="inner" th:text="${completion != null ? completion.percentage : 0} + '%'">70%</div>
+                        </div>
+                        <p class="fs-13 text-muted mt-3 mb-3"
+                           th:text="${completion != null and completion.percentage >= 100 ? 'Your profile is fully complete.' : 'Complete your profile to get better matches and more connections.'}">Text</p>
+                        <div class="text-start" th:if="${completion != null}">
+                            <div class="d-flex align-items-center gap-2 fs-13 mb-2" th:each="item : ${completion.missing}">
+                                <i class="bi bi-circle text-muted"></i> <span class="text-muted" th:text="${item}">Missing</span>
+                            </div>
+                            <div class="d-flex align-items-center gap-2 fs-13 mb-2" th:each="item : ${completion.completed}">
+                                <i class="bi bi-check-circle-fill text-success"></i> <span th:text="${item}">Done</span>
+                            </div>
+                        </div>
+                        <a class="btn btn-brand btn-sm w-100 mt-2" th:href="@{/profile/edit}">Complete profile</a>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header"><h2 class="section-title">Security tips</h2></div>
+                    <div class="card-body">
+                        <ul class="fs-13 text-muted ps-3 mb-0">
+                            <li class="mb-2">Never reuse your university password here.</li>
+                            <li class="mb-2">Sign out on shared devices.</li>
+                            <li>Contact an administrator if you notice suspicious activity.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<div th:replace="~{fragments/layout :: confirmModal}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

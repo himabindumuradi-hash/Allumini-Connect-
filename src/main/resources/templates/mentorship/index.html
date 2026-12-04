@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Mentorship')}"></head>
+<body class="app-body">
+<div th:replace="~{fragments/layout :: appHeader}"></div>
+
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <main class="app-main">
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <div class="page-head">
+            <div>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a th:href="@{/dashboard}">Dashboard</a></li>
+                        <li class="breadcrumb-item active">Mentorship</li>
+                    </ol>
+                </nav>
+                <h1 class="page-title mt-1">Mentorship</h1>
+                <p class="page-sub">
+                    <span th:if="${currentUser.role.name() == 'STUDENT'}">Transparent, rule-based matches — no black box.</span>
+                    <span th:if="${currentUser.role.name() == 'ALUMNI'}">Guide the next generation, one conversation at a time.</span>
+                </p>
+            </div>
+            <a class="btn btn-ghost" th:href="@{/directory(mentorsOnly='true')}"><i class="bi bi-people"></i> Browse mentors</a>
+        </div>
+
+        <!-- ================= STUDENT VIEW ================= -->
+        <th:block th:if="${currentUser.role.name() == 'STUDENT'}">
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <div class="stat-card">
+                        <span class="stat-icon bg-soft-purple"><i class="bi bi-stars"></i></span>
+                        <div>
+                            <div class="stat-value" th:text="${#lists.size(mentorMatches)}">12</div>
+                            <div class="stat-label">Suggested mentors</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="stat-card">
+                        <span class="stat-icon bg-soft-green"><i class="bi bi-person-check"></i></span>
+                        <div>
+                            <div class="stat-value" th:text="${activeMentorships}">1</div>
+                            <div class="stat-label">Active mentorships</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="stat-card">
+                        <span class="stat-icon bg-soft-blue"><i class="bi bi-send"></i></span>
+                        <div>
+                            <div class="stat-value" th:text="${#lists.size(requests)}">3</div>
+                            <div class="stat-label">Total requests</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-header">
+                    <div>
+                        <h2 class="section-title"><i class="bi bi-bullseye text-purple me-1"></i> Recommended for you</h2>
+                        <p class="section-sub">Scored on department (35), shared skills (25), career interests (20), experience (10) and verification (5).</p>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row g-4" th:if="${not #lists.isEmpty(mentorMatches)}">
+                        <div class="col-md-6 col-xl-4" th:each="match : ${mentorMatches}">
+                            <div class="mentor-card h-100">
+                                <div class="d-flex align-items-start gap-2">
+                                    <div th:replace="~{fragments/layout :: avatar(${match.alumni}, '')}"></div>
+                                    <div class="min-w-0 flex-grow-1">
+                                        <a class="fw-700 text-navy fs-14 text-truncate d-block" th:href="@{/profile/{id}(id=${match.alumni.id})}"
+                                           th:text="${match.alumni.fullName}">Mentor</a>
+                                        <div class="fs-12 text-muted text-truncate" th:text="${match.profile.jobTitle}">Role</div>
+                                        <div class="fs-12 text-muted text-truncate" th:text="${match.profile.currentCompany}">Company</div>
+                                    </div>
+                                    <span class="match-score"><i class="bi bi-bullseye"></i> <span th:text="${match.score}">90</span></span>
+                                </div>
+                                <div class="d-flex flex-wrap gap-1 mt-2">
+                                    <span class="badge badge-soft-neutral" th:if="${match.profile.department != null}" th:text="${match.profile.department}">Dept</span>
+                                    <span class="badge badge-soft-info" th:if="${match.profile.graduationYear != null}" th:text="'Class of ' + ${match.profile.graduationYear}">Class</span>
+                                    <span class="badge badge-soft-success" th:if="${match.profile.verified}"><i class="bi bi-patch-check-fill"></i></span>
+                                </div>
+                                <ul class="match-reasons">
+                                    <li th:each="reason : ${match.reasons}">
+                                        <i class="bi bi-check2-circle"></i> <span th:text="${reason}">Reason</span>
+                                    </li>
+                                </ul>
+                                <div class="mt-auto d-flex gap-2">
+                                    <a class="btn btn-ghost btn-sm flex-grow-1" th:href="@{/profile/{id}(id=${match.alumni.id})}">Profile</a>
+                                    <button class="btn btn-purple btn-sm" type="button" data-bs-toggle="collapse"
+                                            th:attr="data-bs-target='#request-' + ${match.alumni.id}" aria-expanded="false">
+                                        <i class="bi bi-send"></i> Request
+                                    </button>
+                                </div>
+                                <div class="collapse mt-3" th:id="'request-' + ${match.alumni.id}">
+                                    <form th:action="@{/mentorship/request/{id}(id=${match.alumni.id})}" method="post">
+                                        <textarea class="form-control mb-2" name="message" rows="3" maxlength="1200" required
+                                                  placeholder="Introduce yourself and explain what kind of guidance you need…"></textarea>
+                                        <button class="btn btn-purple btn-sm w-100" type="submit">Send request</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="empty-state" th:if="${#lists.isEmpty(mentorMatches)}">
+                        <div class="icon"><i class="bi bi-mortarboard"></i></div>
+                        <h5>No mentors available yet</h5>
+                        <p>Add skills and career interests to your profile so we can match you.</p>
+                        <a class="btn btn-brand btn-sm" th:href="@{/profile/edit}">Update profile</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <h2 class="section-title"><i class="bi bi-inbox text-royal me-1"></i> Your mentorship requests</h2>
+                        <p class="section-sub">Track every conversation you have started.</p>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div th:each="req : ${requests}" class="list-row align-items-start">
+                        <div th:replace="~{fragments/layout :: avatar(${req.alumni}, '')}"></div>
+                        <div class="flex-grow-1 min-w-0">
+                            <a class="title d-block" th:href="@{/profile/{id}(id=${req.alumni.id})}" th:text="${req.alumni.fullName}">Mentor</a>
+                            <div class="meta text-truncate" th:text="${req.alumni.headline}">Headline</div>
+                            <div class="fs-12 text-muted mt-1 p-2 rounded-3" style="background:#f8fafd;" th:text="${req.message}">Message</div>
+                            <div class="fs-12 text-muted mt-1" th:text="'Sent ' + ${#temporals.format(req.createdAt, 'dd MMM yyyy, h:mm a')}">Sent</div>
+                        </div>
+                        <div class="text-end">
+                            <span class="badge mb-2 d-inline-block"
+                                  th:classappend="${req.status.name() == 'ACCEPTED'} ? 'badge-soft-success' :
+                                                  (${req.status.name() == 'PENDING'} ? 'badge-soft-warning' :
+                                                  (${req.status.name() == 'COMPLETED'} ? 'badge-soft-info' : 'badge-soft-danger'))"
+                                  th:text="${req.status.name().substring(0,1) + req.status.name().substring(1).toLowerCase()}">Pending</span>
+                            <div class="d-flex gap-1 justify-content-end">
+                                <a class="btn btn-ghost btn-sm" th:if="${req.status.name() == 'ACCEPTED'}"
+                                   th:href="@{/messages/{id}(id=${req.alumni.id})}"><i class="bi bi-chat-dots"></i> Message</a>
+                                <form th:if="${req.status.name() == 'ACCEPTED'}"
+                                      th:action="@{/mentorship/{id}/complete(id=${req.id})}" method="post"
+                                      data-confirm="Mark this mentorship as completed?">
+                                    <button class="btn btn-soft btn-sm" type="submit">Complete</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="empty-state py-4" th:if="${#lists.isEmpty(requests)}">
+                        <div class="icon"><i class="bi bi-send"></i></div>
+                        <h5>No mentorship requests yet</h5>
+                        <p class="mb-2">Find a mentor above and send your first request.</p>
+                    </div>
+                </div>
+            </div>
+        </th:block>
+
+        <!-- ================= ALUMNI VIEW ================= -->
+        <th:block th:if="${currentUser.role.name() == 'ALUMNI'}">
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <div class="stat-card">
+                        <span class="stat-icon bg-soft-orange"><i class="bi bi-hourglass-split"></i></span>
+                        <div>
+                            <div class="stat-value" th:text="${pendingCount}">2</div>
+                            <div class="stat-label">Awaiting your response</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="stat-card">
+                        <span class="stat-icon bg-soft-green"><i class="bi bi-person-check"></i></span>
+                        <div>
+                            <div class="stat-value" th:text="${#lists.size(requests)}">5</div>
+                            <div class="stat-label">Total requests</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="stat-card">
+                        <span class="stat-icon bg-soft-blue"><i class="bi bi-briefcase"></i></span>
+                        <div>
+                            <div class="stat-value" th:text="${currentUser.alumniProfile != null and currentUser.alumniProfile.mentoringAvailable ? 'Open' : 'Paused'}">Open</div>
+                            <div class="stat-label">Mentoring availability</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <h2 class="section-title"><i class="bi bi-mortarboard text-purple me-1"></i> Mentorship requests</h2>
+                        <p class="section-sub">Respond to students who would like your guidance.</p>
+                    </div>
+                    <a class="btn btn-ghost btn-sm" th:href="@{/profile/edit/alumni}"><i class="bi bi-gear"></i> Mentoring settings</a>
+                </div>
+                <div class="card-body">
+                    <div th:each="req : ${requests}" class="list-row align-items-start">
+                        <div th:replace="~{fragments/layout :: avatar(${req.student}, '')}"></div>
+                        <div class="flex-grow-1 min-w-0">
+                            <a class="title d-block" th:href="@{/profile/{id}(id=${req.student.id})}" th:text="${req.student.fullName}">Student</a>
+                            <div class="meta text-truncate" th:text="${req.student.headline}">Headline</div>
+                            <div class="fs-12 text-muted mt-1 p-2 rounded-3" style="background:#f8fafd;" th:text="${req.message}">Message</div>
+                            <div class="fs-12 text-muted mt-1" th:text="'Requested ' + ${#temporals.format(req.createdAt, 'dd MMM yyyy, h:mm a')}">Requested</div>
+                        </div>
+                        <div class="text-end">
+                            <span class="badge mb-2 d-inline-block"
+                                  th:classappend="${req.status.name() == 'ACCEPTED'} ? 'badge-soft-success' :
+                                                  (${req.status.name() == 'PENDING'} ? 'badge-soft-warning' :
+                                                  (${req.status.name() == 'COMPLETED'} ? 'badge-soft-info' : 'badge-soft-danger'))"
+                                  th:text="${req.status.name().substring(0,1) + req.status.name().substring(1).toLowerCase()}">Pending</span>
+                            <div class="d-flex gap-2 justify-content-end">
+                                <form th:if="${req.status.name() == 'PENDING'}" th:action="@{/mentorship/{id}/accept(id=${req.id})}" method="post">
+                                    <button class="btn btn-purple btn-sm" type="submit">Accept</button>
+                                </form>
+                                <form th:if="${req.status.name() == 'PENDING'}" th:action="@{/mentorship/{id}/reject(id=${req.id})}" method="post"
+                                      data-confirm="Decline this mentorship request?">
+                                    <button class="btn btn-ghost btn-sm" type="submit">Decline</button>
+                                </form>
+                                <a class="btn btn-ghost btn-sm" th:if="${req.status.name() == 'ACCEPTED'}"
+                                   th:href="@{/messages/{id}(id=${req.student.id})}"><i class="bi bi-chat-dots"></i> Message</a>
+                                <form th:if="${req.status.name() == 'ACCEPTED'}" th:action="@{/mentorship/{id}/complete(id=${req.id})}" method="post"
+                                      data-confirm="Mark this mentorship as completed?">
+                                    <button class="btn btn-soft btn-sm" type="submit">Complete</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="empty-state py-4" th:if="${#lists.isEmpty(requests)}">
+                        <div class="icon"><i class="bi bi-mortarboard"></i></div>
+                        <h5>No mentorship requests yet</h5>
+                        <p class="mb-2">Make sure your profile is marked as open to mentoring so students can find you.</p>
+                        <a class="btn btn-brand btn-sm" th:href="@{/profile/edit/alumni}">Update mentoring settings</a>
+                    </div>
+                </div>
+            </div>
+        </th:block>
+    </main>
+</div>
+
+<div th:replace="~{fragments/layout :: confirmModal}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

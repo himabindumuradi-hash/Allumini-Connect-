@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Events')}"></head>
+<body class="app-body">
+<div th:replace="~{fragments/layout :: appHeader}"></div>
+
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <main class="app-main">
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <div class="page-head">
+            <div>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a th:href="@{/dashboard}">Dashboard</a></li>
+                        <li class="breadcrumb-item active">Events</li>
+                    </ol>
+                </nav>
+                <h1 class="page-title mt-1">Events &amp; meetups</h1>
+                <p class="page-sub">Reunions, talks, workshops and networking across the alumni community.</p>
+            </div>
+            <a class="btn btn-brand" th:if="${canCreate}" th:href="@{/events/new}">
+                <i class="bi bi-calendar-plus"></i> Create event
+            </a>
+        </div>
+
+        <!-- Upcoming -->
+        <div class="d-flex align-items-center justify-content-between mb-3">
+            <h2 class="section-title mb-0"><i class="bi bi-calendar-event text-royal me-1"></i> Upcoming</h2>
+            <span class="badge badge-soft-info" th:text="${#lists.size(upcomingEvents)} + ' events'">0 events</span>
+        </div>
+
+        <div class="row g-4 mb-5">
+            <div class="col-md-6 col-xl-4" th:each="event : ${upcomingEvents}">
+                <div class="event-card">
+                    <div class="event-cover">
+                        <div class="event-date-badge large">
+                            <div class="m" th:text="${#temporals.format(event.eventDate, 'MMM')}">Nov</div>
+                            <div class="d" th:text="${#temporals.format(event.eventDate, 'dd')}">14</div>
+                        </div>
+                        <span class="badge badge-light" th:if="${event.category != null}" th:text="${event.category}">Reunion</span>
+                        <span class="badge badge-soft-success ms-auto" th:if="${registeredEventIds.contains(event.id)}">
+                            <i class="bi bi-check2"></i> Registered
+                        </span>
+                    </div>
+                    <div class="event-body">
+                        <a class="event-title" th:href="@{/events/{id}(id=${event.id})}" th:text="${event.title}">Event title</a>
+                        <div class="event-meta">
+                            <span><i class="bi bi-geo-alt"></i> <span th:text="${event.location}">Location</span></span>
+                            <span><i class="bi bi-clock"></i> <span th:text="${#temporals.format(event.eventDate, 'dd MMM, h:mm a')}">Time</span></span>
+                        </div>
+                        <p class="event-desc" th:text="${event.description}">Description</p>
+                        <div class="d-flex align-items-center gap-2 mt-auto pt-2">
+                            <span class="fs-12 text-muted">
+                                <i class="bi bi-people"></i>
+                                <span th:text="${event.activeRegistrationCount}">0</span> registered
+                            </span>
+                            <a class="btn btn-brand btn-sm ms-auto" th:href="@{/events/{id}(id=${event.id})}">
+                                <span th:text="${registeredEventIds.contains(event.id) ? 'View event' : 'View & register'}">View</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12" th:if="${#lists.isEmpty(upcomingEvents)}">
+                <div class="card card-elevated">
+                    <div class="empty-state">
+                        <div class="icon"><i class="bi bi-calendar-event"></i></div>
+                        <h5>No upcoming events</h5>
+                        <p th:text="${canCreate ? 'Be the first to organise something for the community.' : 'Check back soon — new events are added regularly.'}">Text</p>
+                        <a class="btn btn-brand btn-sm" th:if="${canCreate}" th:href="@{/events/new}">Create an event</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- My registrations -->
+        <div class="card mb-5" th:if="${not #lists.isEmpty(myRegistrations)}">
+            <div class="card-header">
+                <div>
+                    <h2 class="section-title"><i class="bi bi-ticket-perforated text-royal me-1"></i> Your registrations</h2>
+                    <p class="section-sub">Everything you have signed up for.</p>
+                </div>
+            </div>
+            <div class="card-body">
+                <div th:each="reg : ${myRegistrations}" class="list-row">
+                    <div class="event-date-badge">
+                        <div class="m" th:text="${#temporals.format(reg.event.eventDate, 'MMM')}">Nov</div>
+                        <div class="d" th:text="${#temporals.format(reg.event.eventDate, 'dd')}">14</div>
+                    </div>
+                    <div class="flex-grow-1 min-w-0">
+                        <a class="title d-block text-truncate" th:href="@{/events/{id}(id=${reg.event.id})}"
+                           th:text="${reg.event.title}">Event</a>
+                        <div class="meta">
+                            <span th:text="${reg.event.location}">Location</span>
+                            <span class="dot-sep"></span>
+                            <span th:text="${#temporals.format(reg.event.eventDate, 'dd MMM yyyy, h:mm a')}">Time</span>
+                        </div>
+                    </div>
+                    <span class="badge"
+                          th:classappend="${reg.status.name() == 'REGISTERED'} ? 'badge-soft-success' : 'badge-soft-neutral'"
+                          th:text="${reg.status.name() == 'REGISTERED' ? 'Registered' : 'Cancelled'}">Registered</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Past -->
+        <div class="d-flex align-items-center justify-content-between mb-3" th:if="${not #lists.isEmpty(pastEvents)}">
+            <h2 class="section-title mb-0"><i class="bi bi-clock-history text-muted me-1"></i> Past events</h2>
+            <span class="badge badge-soft-neutral" th:text="${#lists.size(pastEvents)} + ' events'">0 events</span>
+        </div>
+
+        <div class="row g-3" th:if="${not #lists.isEmpty(pastEvents)}">
+            <div class="col-md-6 col-xl-4" th:each="event : ${pastEvents}">
+                <div class="card card-elevated h-100">
+                    <div class="card-body">
+                        <div class="d-flex align-items-start gap-3">
+                            <div class="event-date-badge muted">
+                                <div class="m" th:text="${#temporals.format(event.eventDate, 'MMM')}">Aug</div>
+                                <div class="d" th:text="${#temporals.format(event.eventDate, 'dd')}">02</div>
+                            </div>
+                            <div class="min-w-0">
+                                <a class="fw-700 text-navy d-block text-truncate" th:href="@{/events/{id}(id=${event.id})}"
+                                   th:text="${event.title}">Event</a>
+                                <div class="fs-12 text-muted text-truncate"><i class="bi bi-geo-alt"></i> <span th:text="${event.location}">Location</span></div>
+                                <span class="badge badge-soft-neutral mt-2" th:text="${event.activeRegistrationCount} + ' attended'">0 attended</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<div th:replace="~{fragments/layout :: confirmModal}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

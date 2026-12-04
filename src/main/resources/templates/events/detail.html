@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head(${event.title})}"></head>
+<body class="app-body">
+<div th:replace="~{fragments/layout :: appHeader}"></div>
+
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <main class="app-main">
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <div class="page-head">
+            <div>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a th:href="@{/dashboard}">Dashboard</a></li>
+                        <li class="breadcrumb-item"><a th:href="@{/events}">Events</a></li>
+                        <li class="breadcrumb-item active" th:text="${event.title}">Event</li>
+                    </ol>
+                </nav>
+                <h1 class="page-title mt-1" th:text="${event.title}">Event title</h1>
+                <p class="page-sub">
+                    <span th:text="${#temporals.format(event.eventDate, 'EEEE, dd MMMM yyyy · h:mm a')}">Date</span>
+                    <span class="dot-sep"></span>
+                    <span th:text="${event.location}">Location</span>
+                </p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a class="btn btn-ghost" th:href="@{/events}"><i class="bi bi-arrow-left"></i> All events</a>
+                <th:block th:if="${canManage}">
+                    <a class="btn btn-ghost" th:href="@{/events/{id}/edit(id=${event.id})}"><i class="bi bi-pencil"></i> Edit</a>
+                    <a class="btn btn-ghost" th:href="@{/events/{id}/registrations(id=${event.id})}">
+                        <i class="bi bi-people"></i> Registrations
+                    </a>
+                </th:block>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="card card-elevated overflow-hidden mb-4">
+                    <div class="event-hero">
+                        <div class="event-date-badge large">
+                            <div class="m" th:text="${#temporals.format(event.eventDate, 'MMM')}">Nov</div>
+                            <div class="d" th:text="${#temporals.format(event.eventDate, 'dd')}">14</div>
+                        </div>
+                        <div class="position-relative" style="z-index:1;">
+                            <div class="d-flex flex-wrap gap-2 mb-2">
+                                <span class="badge" style="background:rgba(255,255,255,.16);color:#fff;"
+                                      th:if="${event.category != null}" th:text="${event.category}">Reunion</span>
+                                <span class="badge" style="background:rgba(255,255,255,.16);color:#fff;"
+                                      th:text="${event.past ? 'Past event' : 'Upcoming event'}">Upcoming</span>
+                            </div>
+                            <h2 class="text-white mb-1" style="font-size:1.6rem;" th:text="${event.title}">Event</h2>
+                            <p class="mb-0" style="color:#c9d9ea;">
+                                <i class="bi bi-geo-alt"></i> <span th:text="${event.location}">Location</span>
+                            </p>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <h2 class="section-title mb-3"><i class="bi bi-info-circle text-royal me-1"></i> About this event</h2>
+                        <p class="fs-14 mb-0" style="white-space: pre-line; color:#42536a;" th:text="${event.description}">Description</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="section-title"><i class="bi bi-calendar-week text-royal me-1"></i> Schedule</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="list-row">
+                            <span class="icon-tile bg-soft-blue"><i class="bi bi-calendar-event"></i></span>
+                            <div>
+                                <div class="fs-12 text-muted">Starts</div>
+                                <div class="fs-13 fw-600 text-navy" th:text="${#temporals.format(event.eventDate, 'EEEE, dd MMMM yyyy · h:mm a')}">Start</div>
+                            </div>
+                        </div>
+                        <div class="list-row" th:if="${event.endDate != null}">
+                            <span class="icon-tile bg-soft-blue"><i class="bi bi-calendar-check"></i></span>
+                            <div>
+                                <div class="fs-12 text-muted">Ends</div>
+                                <div class="fs-13 fw-600 text-navy" th:text="${#temporals.format(event.endDate, 'EEEE, dd MMMM yyyy · h:mm a')}">End</div>
+                            </div>
+                        </div>
+                        <div class="list-row">
+                            <span class="icon-tile bg-soft-blue"><i class="bi bi-geo-alt"></i></span>
+                            <div>
+                                <div class="fs-12 text-muted">Venue</div>
+                                <div class="fs-13 fw-600 text-navy" th:text="${event.location}">Location</div>
+                            </div>
+                        </div>
+                        <div class="list-row" th:if="${event.capacity != null}">
+                            <span class="icon-tile bg-soft-blue"><i class="bi bi-people"></i></span>
+                            <div>
+                                <div class="fs-12 text-muted">Capacity</div>
+                                <div class="fs-13 fw-600 text-navy" th:text="${event.capacity} + ' seats'">100 seats</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card mb-4 sticky-side">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <h3 class="section-title mb-0">Registration</h3>
+                            <span class="badge" th:classappend="${event.full} ? 'badge-soft-danger' : 'badge-soft-success'"
+                                  th:text="${event.full ? 'Full' : 'Open'}">Open</span>
+                        </div>
+
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <div class="progress-ring" th:attr="data-percent=${event.capacity != null ? (event.activeRegistrationCount * 100 / event.capacity) : 0}">
+                                <div class="inner" th:text="${event.activeRegistrationCount}">0</div>
+                            </div>
+                            <div class="fs-13 text-muted">
+                                <div><span class="fw-700 text-navy" th:text="${event.activeRegistrationCount}">0</span> registered</div>
+                                <div th:if="${event.capacity != null}"><span th:text="${event.capacity}">100</span> total seats</div>
+                                <div th:if="${event.capacity == null}">No seat limit</div>
+                            </div>
+                        </div>
+
+                        <th:block th:if="${event.past}">
+                            <div class="alert alert-info mb-0">
+                                <i class="bi bi-clock-history"></i> This event has already taken place.
+                            </div>
+                        </th:block>
+
+                        <th:block th:if="${not event.past}">
+                            <div th:if="${registered}">
+                                <div class="alert alert-success">
+                                    <i class="bi bi-check-circle-fill"></i> You are registered for this event.
+                                </div>
+                                <form th:action="@{/events/{id}/cancel(id=${event.id})}" method="post"
+                                      data-confirm="Cancel your registration for this event?">
+                                    <button class="btn btn-ghost w-100" type="submit">Cancel registration</button>
+                                </form>
+                            </div>
+                            <div th:if="${not registered}">
+                                <div class="alert alert-warning" th:if="${event.full}">
+                                    <i class="bi bi-exclamation-triangle"></i> This event is full.
+                                </div>
+                                <form th:if="${not event.full}" th:action="@{/events/{id}/register(id=${event.id})}" method="post">
+                                    <button class="btn btn-brand w-100" type="submit">
+                                        <i class="bi bi-ticket-perforated"></i> Register now
+                                    </button>
+                                </form>
+                            </div>
+                        </th:block>
+
+                        <div class="divider"></div>
+                        <div class="fs-12 text-muted">Organised by</div>
+                        <div class="d-flex align-items-center gap-2 mt-2">
+                            <div th:replace="~{fragments/layout :: avatar(${event.createdBy}, 'sm')}"></div>
+                            <div class="min-w-0">
+                                <a class="fw-600 text-navy d-block text-truncate" th:href="@{/profile/{id}(id=${event.createdBy.id})}"
+                                   th:text="${event.createdBy.fullName}">Organiser</a>
+                                <div class="fs-12 text-muted text-truncate" th:text="${event.createdBy.role.label}">Role</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card" th:if="${canManage}">
+                    <div class="card-header"><h2 class="section-title">Manage</h2></div>
+                    <div class="card-body d-flex flex-column gap-2">
+                        <a class="btn btn-ghost justify-content-start" th:href="@{/events/{id}/edit(id=${event.id})}">
+                            <i class="bi bi-pencil"></i> Edit event
+                        </a>
+                        <a class="btn btn-ghost justify-content-start" th:href="@{/events/{id}/registrations(id=${event.id})}">
+                            <i class="bi bi-people"></i> View registrations
+                        </a>
+                        <form th:action="@{/events/{id}/delete(id=${event.id})}" method="post"
+                              data-confirm="Delete this event and all registrations? This cannot be undone.">
+                            <button class="btn btn-danger-soft w-100 justify-content-start" type="submit">
+                                <i class="bi bi-trash"></i> Delete event
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<div th:replace="~{fragments/layout :: confirmModal}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

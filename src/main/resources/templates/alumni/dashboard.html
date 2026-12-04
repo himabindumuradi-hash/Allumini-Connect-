@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Alumni dashboard')}"></head>
+<body class="app-body">
+<div th:replace="~{fragments/layout :: appHeader}"></div>
+
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <main class="app-main">
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <div class="page-head">
+            <div>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb"><li class="breadcrumb-item active">Alumni dashboard</li></ol>
+                </nav>
+                <h1 class="page-title mt-1">Good to see you again</h1>
+                <p class="page-sub">Here is what is happening across your network today.</p>
+            </div>
+            <div class="d-flex gap-2">
+                <a class="btn btn-ghost" th:href="@{/jobs/new}"><i class="bi bi-plus-circle"></i> Post opportunity</a>
+                <a class="btn btn-brand" th:href="@{/mentorship}"><i class="bi bi-mortarboard"></i> Mentor requests</a>
+            </div>
+        </div>
+
+        <div class="hero-welcome mb-4">
+            <div class="d-flex flex-wrap align-items-center gap-4 position-relative" style="z-index:1;">
+                <div class="progress-ring" th:attr="data-percent=${completion != null ? completion.percentage : 0}">
+                    <div class="inner" th:text="${completion != null ? completion.percentage : 0} + '%'">80%</div>
+                </div>
+                <div class="flex-grow-1 min-w-0">
+                    <h2>Welcome back, <span th:text="${alumni.fullName.split(' ')[0]}">Arjun</span> 👋</h2>
+                    <p>
+                        <span th:if="${profile != null and profile.verified}">
+                            <i class="bi bi-patch-check-fill"></i> Your alumni profile is verified.
+                        </span>
+                        <span th:if="${profile != null and not profile.verified}">
+                            Your alumni profile is awaiting verification — an administrator will review it shortly.
+                        </span>
+                        <span th:if="${profile == null}">Complete your professional profile to start mentoring.</span>
+                    </p>
+                    <div class="progress-thin mt-3" style="max-width: 420px; background: rgba(255,255,255,.18);">
+                        <div class="progress-bar" th:style="'width: ' + ${completion != null ? completion.percentage : 0} + '%; background: #7dd3fc;'"></div>
+                    </div>
+                </div>
+                <a class="btn btn-light fw-600" th:href="@{/profile/edit/alumni}">
+                    <i class="bi bi-pencil"></i> Edit profile
+                </a>
+            </div>
+        </div>
+
+        <div class="stat-grid mb-4">
+            <div class="stat-card">
+                <span class="stat-icon bg-soft-blue"><i class="bi bi-person-check"></i></span>
+                <div>
+                    <div class="stat-value" th:text="${connectionCount}">12</div>
+                    <div class="stat-label">Connections</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <span class="stat-icon bg-soft-purple"><i class="bi bi-mortarboard"></i></span>
+                <div>
+                    <div class="stat-value" th:text="${#lists.size(pendingMentorship)}">3</div>
+                    <div class="stat-label">Mentorship requests</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <span class="stat-icon bg-soft-green"><i class="bi bi-briefcase"></i></span>
+                <div>
+                    <div class="stat-value" th:text="${jobCount}">5</div>
+                    <div class="stat-label">Opportunities posted</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <span class="stat-icon bg-soft-orange"><i class="bi bi-file-earmark-person"></i></span>
+                <div>
+                    <div class="stat-value" th:text="${applicationCount}">8</div>
+                    <div class="stat-label">Applications received</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <!-- Pending connection requests -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <div>
+                            <h2 class="section-title"><i class="bi bi-person-plus text-royal me-1"></i> Connection requests</h2>
+                            <p class="section-sub">Students and alumni who want to connect with you.</p>
+                        </div>
+                        <a class="btn btn-soft btn-sm" th:href="@{/connections}">Manage</a>
+                    </div>
+                    <div class="card-body">
+                        <div th:each="conn : ${pendingConnections}" class="list-row">
+                            <div th:replace="~{fragments/layout :: avatar(${conn.sender}, '')}"></div>
+                            <div class="flex-grow-1 min-w-0">
+                                <a class="title d-block text-truncate" th:href="@{/profile/{id}(id=${conn.sender.id})}"
+                                   th:text="${conn.sender.fullName}">Name</a>
+                                <div class="meta text-truncate" th:text="${conn.sender.headline}">Headline</div>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <form th:action="@{/connections/{id}/accept(id=${conn.id})}" method="post">
+                                    <button class="btn btn-brand btn-sm" type="submit">Accept</button>
+                                </form>
+                                <form th:action="@{/connections/{id}/reject(id=${conn.id})}" method="post"
+                                      data-confirm="Decline this connection request?">
+                                    <button class="btn btn-ghost btn-sm" type="submit">Decline</button>
+                                </form>
+                            </div>
+                        </div>
+                        <div class="empty-state py-3" th:if="${#lists.isEmpty(pendingConnections)}">
+                            <p class="mb-0">No pending connection requests.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mentorship requests -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <div>
+                            <h2 class="section-title"><i class="bi bi-mortarboard text-purple me-1"></i> Mentorship requests</h2>
+                            <p class="section-sub">Students looking for your guidance.</p>
+                        </div>
+                        <a class="btn btn-soft btn-sm" th:href="@{/mentorship}">All requests</a>
+                    </div>
+                    <div class="card-body">
+                        <div th:each="req : ${pendingMentorship}" class="list-row align-items-start">
+                            <div th:replace="~{fragments/layout :: avatar(${req.student}, '')}"></div>
+                            <div class="flex-grow-1 min-w-0">
+                                <a class="title d-block" th:href="@{/profile/{id}(id=${req.student.id})}"
+                                   th:text="${req.student.fullName}">Student</a>
+                                <div class="meta text-truncate mb-1" th:text="${req.student.headline}">Headline</div>
+                                <div class="fs-12 text-muted p-2 rounded-3" style="background:#f8fafd;" th:text="${req.message}">Message</div>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <form th:action="@{/mentorship/{id}/accept(id=${req.id})}" method="post">
+                                    <button class="btn btn-purple btn-sm" type="submit">Accept</button>
+                                </form>
+                                <form th:action="@{/mentorship/{id}/reject(id=${req.id})}" method="post"
+                                      data-confirm="Decline this mentorship request?">
+                                    <button class="btn btn-ghost btn-sm" type="submit">Decline</button>
+                                </form>
+                            </div>
+                        </div>
+                        <div class="empty-state py-3" th:if="${#lists.isEmpty(pendingMentorship)}">
+                            <p class="mb-0">No pending mentorship requests right now.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- My job postings -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <div>
+                            <h2 class="section-title"><i class="bi bi-briefcase text-royal me-1"></i> Your opportunities</h2>
+                            <p class="section-sub">Roles you have shared with the community.</p>
+                        </div>
+                        <a class="btn btn-brand btn-sm" th:href="@{/jobs/new}"><i class="bi bi-plus-lg"></i> New role</a>
+                    </div>
+                    <div class="card-body pt-2">
+                        <div th:each="job : ${myJobs}" class="list-row">
+                            <div class="job-logo" th:text="${#strings.substring(job.company, 0, 1)}">G</div>
+                            <div class="flex-grow-1 min-w-0">
+                                <a class="title d-block text-truncate" th:href="@{/jobs/{id}(id=${job.id})}" th:text="${job.jobTitle}">Role</a>
+                                <div class="meta">
+                                    <span th:text="${job.company}">Company</span>
+                                    <span class="dot-sep"></span>
+                                    <span th:text="${job.employmentType}">Full-time</span>
+                                </div>
+                            </div>
+                            <span class="badge" th:classappend="${job.open} ? 'badge-soft-success' : 'badge-soft-neutral'"
+                                  th:text="${job.open ? 'Open' : 'Closed'}">Open</span>
+                            <a class="btn btn-ghost btn-sm" th:href="@{/jobs/{id}/applications(id=${job.id})}">
+                                <i class="bi bi-people"></i> <span th:text="${#lists.size(job.applications)}">0</span>
+                            </a>
+                        </div>
+                        <div class="empty-state py-3" th:if="${#lists.isEmpty(myJobs)}">
+                            <p class="mb-2">You have not posted an opportunity yet.</p>
+                            <a class="btn btn-brand btn-sm" th:href="@{/jobs/new}">Post your first role</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent applications -->
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h2 class="section-title"><i class="bi bi-inbox text-royal me-1"></i> Recent applications</h2>
+                            <p class="section-sub">Students who applied to your postings.</p>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div th:each="app : ${recentApplications}" class="list-row">
+                            <div th:replace="~{fragments/layout :: avatar(${app.student}, 'sm')}"></div>
+                            <div class="flex-grow-1 min-w-0">
+                                <a class="title d-block text-truncate" th:href="@{/profile/{id}(id=${app.student.id})}"
+                                   th:text="${app.student.fullName}">Student</a>
+                                <div class="meta text-truncate">
+                                    <span th:text="${app.job.jobTitle}">Role</span>
+                                    <span class="dot-sep"></span>
+                                    <span th:text="${#temporals.format(app.appliedAt, 'dd MMM')}">Date</span>
+                                </div>
+                            </div>
+                            <span class="badge badge-soft-info" th:text="${app.applicationStatus.label}">Applied</span>
+                            <a class="btn btn-ghost btn-sm" th:href="@{/jobs/{id}/applications(id=${app.job.id})}">Review</a>
+                        </div>
+                        <div class="empty-state py-3" th:if="${#lists.isEmpty(recentApplications)}">
+                            <p class="mb-0">No applications received yet.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <!-- Profile summary -->
+                <div class="card mb-4">
+                    <div class="card-body text-center">
+                        <div class="d-inline-block position-relative">
+                            <div th:replace="~{fragments/layout :: avatar(${alumni}, 'xl')}"></div>
+                            <span class="badge badge-verified position-absolute" style="bottom:6px;right:-6px;"
+                                  th:if="${profile != null and profile.verified}">
+                                <i class="bi bi-patch-check-fill"></i>
+                            </span>
+                        </div>
+                        <h3 class="mt-3 mb-1" style="font-size:1.1rem;" th:text="${alumni.fullName}">Name</h3>
+                        <p class="fs-13 text-muted mb-2" th:text="${alumni.headline}">Headline</p>
+                        <div class="d-flex justify-content-center gap-2 flex-wrap">
+                            <span class="badge badge-soft-info" th:if="${profile != null}" th:text="'Class of ' + ${profile.graduationYear}">Class</span>
+                            <span class="badge badge-soft-purple" th:if="${profile != null and profile.mentoringAvailable}">Open to mentoring</span>
+                        </div>
+                        <div class="row g-2 mt-3 text-center">
+                            <div class="col-4">
+                                <div class="fw-800 text-navy" th:text="${jobCount}">5</div>
+                                <div class="fs-12 text-muted">Roles</div>
+                            </div>
+                            <div class="col-4">
+                                <div class="fw-800 text-navy" th:text="${applicationCount}">8</div>
+                                <div class="fs-12 text-muted">Applicants</div>
+                            </div>
+                            <div class="col-4">
+                                <div class="fw-800 text-navy" th:text="${shortlistedCount}">2</div>
+                                <div class="fs-12 text-muted">Shortlisted</div>
+                            </div>
+                        </div>
+                        <a class="btn btn-ghost btn-sm w-100 mt-3" th:href="@{/profile/{id}(id=${alumni.id})}">View public profile</a>
+                    </div>
+                </div>
+
+                <!-- Upcoming events -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h2 class="section-title">Upcoming events</h2>
+                        <a class="fs-12 fw-600" th:href="@{/events}">All events</a>
+                    </div>
+                    <div class="card-body">
+                        <div th:each="event : ${upcomingEvents}" class="list-row">
+                            <div class="event-date-badge">
+                                <div class="m" th:text="${#temporals.format(event.eventDate, 'MMM')}">Nov</div>
+                                <div class="d" th:text="${#temporals.format(event.eventDate, 'dd')}">14</div>
+                            </div>
+                            <div class="flex-grow-1 min-w-0">
+                                <a class="title text-truncate d-block" th:href="@{/events/{id}(id=${event.id})}" th:text="${event.title}">Event</a>
+                                <div class="meta text-truncate" th:text="${event.location}">Location</div>
+                            </div>
+                        </div>
+                        <div class="text-muted fs-13 py-3 text-center" th:if="${#lists.isEmpty(upcomingEvents)}">
+                            No upcoming events right now.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Accepted mentorships -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h2 class="section-title">Your mentees</h2>
+                        <a class="fs-12 fw-600" th:href="@{/mentorship}">Manage</a>
+                    </div>
+                    <div class="card-body">
+                        <div th:each="req : ${acceptedMentorship}" class="list-row">
+                            <div th:replace="~{fragments/layout :: avatar(${req.student}, 'sm')}"></div>
+                            <div class="flex-grow-1 min-w-0">
+                                <a class="title text-truncate d-block" th:href="@{/profile/{id}(id=${req.student.id})}"
+                                   th:text="${req.student.fullName}">Student</a>
+                                <div class="meta text-truncate" th:text="${req.student.headline}">Headline</div>
+                            </div>
+                            <a class="btn btn-soft btn-sm" th:href="@{/messages/{id}(id=${req.student.id})}">
+                                <i class="bi bi-chat-dots"></i>
+                            </a>
+                        </div>
+                        <div class="empty-state py-3" th:if="${#lists.isEmpty(acceptedMentorship)}">
+                            <p class="mb-0">No active mentees yet.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Activity -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="section-title">Recent activity</h2>
+                    </div>
+                    <div class="card-body">
+                        <div th:each="log : ${activity}" class="list-row">
+                            <span class="icon-tile bg-soft-blue" style="width:32px;height:32px;font-size:.8rem;">
+                                <i class="bi bi-activity"></i>
+                            </span>
+                            <div class="flex-grow-1 min-w-0">
+                                <div class="fs-13" th:text="${log.activityDescription}">Activity</div>
+                                <div class="meta" th:text="${#temporals.format(log.createdAt, 'dd MMM, h:mm a')}">Time</div>
+                            </div>
+                        </div>
+                        <div class="text-muted fs-13 py-3 text-center" th:if="${#lists.isEmpty(activity)}">
+                            No activity recorded yet.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<div th:replace="~{fragments/layout :: confirmModal}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

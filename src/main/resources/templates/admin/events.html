@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Event management')}"></head>
+<body class="app-body">
+<div th:replace="~{fragments/layout :: appHeader}"></div>
+
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <main class="app-main">
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <div class="page-head">
+            <div>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a th:href="@{/admin/dashboard}">Administration</a></li>
+                        <li class="breadcrumb-item active">Events</li>
+                    </ol>
+                </nav>
+                <h1 class="page-title mt-1">Event management</h1>
+                <p class="page-sub">Create, edit and track every event on the platform.</p>
+            </div>
+            <a class="btn btn-brand" th:href="@{/admin/events/new}"><i class="bi bi-calendar-plus"></i> Create event</a>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <span class="stat-icon bg-soft-blue"><i class="bi bi-calendar-event"></i></span>
+                    <div>
+                        <div class="stat-value" th:text="${#lists.size(events)}">0</div>
+                        <div class="stat-label">Total events</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <span class="stat-icon bg-soft-green"><i class="bi bi-calendar-check"></i></span>
+                    <div>
+                        <div class="stat-value" th:text="${#lists.size(events.?[!past])}">0</div>
+                        <div class="stat-label">Upcoming</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <span class="stat-icon bg-soft-neutral"><i class="bi bi-clock-history"></i></span>
+                    <div>
+                        <div class="stat-value" th:text="${#lists.size(events.?[past])}">0</div>
+                        <div class="stat-label">Past events</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h2 class="section-title">All events</h2>
+                <input type="search" class="form-control form-control-sm" style="width: 240px;"
+                       placeholder="Filter events…" data-table-filter="#eventsTable">
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive" th:if="${not #lists.isEmpty(events)}">
+                    <table class="table table-hover align-middle mb-0" id="eventsTable">
+                        <thead>
+                        <tr>
+                            <th>Event</th>
+                            <th>Date</th>
+                            <th>Venue</th>
+                            <th>Registrations</th>
+                            <th>Status</th>
+                            <th>Organiser</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="event : ${events}">
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="event-date-badge">
+                                        <div class="m" th:text="${#temporals.format(event.eventDate, 'MMM')}">Nov</div>
+                                        <div class="d" th:text="${#temporals.format(event.eventDate, 'dd')}">14</div>
+                                    </div>
+                                    <div class="min-w-0">
+                                        <a class="fw-600 text-navy d-block text-truncate" th:href="@{/events/{id}(id=${event.id})}"
+                                           th:text="${event.title}">Event</a>
+                                        <span class="badge badge-soft-neutral mt-1" th:if="${event.category != null}" th:text="${event.category}">Category</span>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="fs-12 text-muted" th:text="${#temporals.format(event.eventDate, 'dd MMM yyyy, h:mm a')}">Date</td>
+                            <td class="fs-13" th:text="${event.location}">Location</td>
+                            <td>
+                                <span class="fw-700 text-navy" th:text="${event.activeRegistrationCount}">0</span>
+                                <span class="fs-12 text-muted" th:if="${event.capacity != null}" th:text="' / ' + ${event.capacity}">/ 100</span>
+                            </td>
+                            <td>
+                                <span class="badge" th:classappend="${event.past} ? 'badge-soft-neutral' : 'badge-soft-success'"
+                                      th:text="${event.past ? 'Past' : 'Upcoming'}">Upcoming</span>
+                            </td>
+                            <td class="fs-12 text-muted" th:text="${event.createdBy.fullName}">Organiser</td>
+                            <td class="text-end">
+                                <div class="dropdown">
+                                    <button class="btn btn-ghost btn-sm" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                        <i class="bi bi-three-dots"></i>
+                                    </button>
+                                    <ul class="dropdown-menu dropdown-menu-end">
+                                        <li><a class="dropdown-item" th:href="@{/events/{id}(id=${event.id})}"><i class="bi bi-eye"></i> View event</a></li>
+                                        <li><a class="dropdown-item" th:href="@{/admin/events/{id}/edit(id=${event.id})}"><i class="bi bi-pencil"></i> Edit</a></li>
+                                        <li><a class="dropdown-item" th:href="@{/admin/events/{id}/registrations(id=${event.id})}"><i class="bi bi-people"></i> Registrations</a></li>
+                                        <li><hr class="dropdown-divider"></li>
+                                        <li>
+                                            <form th:action="@{/admin/events/{id}/delete(id=${event.id})}" method="post"
+                                                  data-confirm="Delete this event and all registrations?">
+                                                <button class="dropdown-item w-100 text-danger" type="submit"><i class="bi bi-trash"></i> Delete</button>
+                                            </form>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="empty-state" th:if="${#lists.isEmpty(events)}">
+                    <div class="icon"><i class="bi bi-calendar-event"></i></div>
+                    <h5>No events yet</h5>
+                    <p>Create the first event for the community.</p>
+                    <a class="btn btn-brand btn-sm" th:href="@{/admin/events/new}">Create event</a>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<div th:replace="~{fragments/layout :: confirmModal}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

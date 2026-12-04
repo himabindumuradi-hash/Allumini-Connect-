@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Event form')}"></head>
+<body class="app-body">
+<div th:replace="~{fragments/layout :: appHeader}"></div>
+
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <main class="app-main">
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <th:block th:with="adminModeOn=${adminMode != null and adminMode},
+                           isEdit=${(editing != null and editing) or (adminMode != null and adminMode and event != null)},
+                           eventsHome=${adminMode != null and adminMode ? '/admin/events' : '/events'},
+                           formAction=${adminMode != null and adminMode
+                               ? (event != null ? '/admin/events/' + event.id : '/admin/events')
+                               : ((editing != null and editing) ? '/events/' + event.id + '/edit' : '/events')}">
+            <div class="page-head">
+                <div>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item"><a th:href="@{/dashboard}">Dashboard</a></li>
+                            <li class="breadcrumb-item">
+                                <a th:href="@{${eventsHome}}">Events</a>
+                            </li>
+                            <li class="breadcrumb-item active" th:text="${isEdit ? 'Edit event' : 'New event'}">New event</li>
+                        </ol>
+                    </nav>
+                    <h1 class="page-title mt-1" th:text="${isEdit ? 'Edit event' : 'Create an event'}">Create an event</h1>
+                    <p class="page-sub">Bring the community together — reunions, talks, workshops or meetups.</p>
+                </div>
+                <a class="btn btn-ghost" th:href="@{${eventsHome}}">
+                    <i class="bi bi-x-lg"></i> Cancel
+                </a>
+            </div>
+
+            <form th:action="@{${formAction}}" th:object="${eventForm}" method="post" novalidate>
+                <div class="row g-4">
+                    <div class="col-lg-8">
+                        <div class="card mb-4">
+                            <div class="card-header"><h2 class="section-title">Event details</h2></div>
+                            <div class="card-body">
+                                <div class="row g-3">
+                                    <div class="col-12">
+                                        <label class="form-label" for="title">Event title <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" th:field="*{title}" id="title"
+                                               placeholder="e.g. Annual Alumni Reunion 2026">
+                                        <div class="text-danger fs-12 mt-1" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label" for="eventDate">Starts <span class="text-danger">*</span></label>
+                                        <input type="datetime-local" class="form-control" th:field="*{eventDate}" id="eventDate">
+                                        <div class="text-danger fs-12 mt-1" th:if="${#fields.hasErrors('eventDate')}" th:errors="*{eventDate}"></div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label" for="endDate">Ends</label>
+                                        <input type="datetime-local" class="form-control" th:field="*{endDate}" id="endDate">
+                                        <div class="text-danger fs-12 mt-1" th:if="${#fields.hasErrors('endDate')}" th:errors="*{endDate}"></div>
+                                    </div>
+                                    <div class="col-md-7">
+                                        <label class="form-label" for="location">Venue <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" th:field="*{location}" id="location"
+                                               placeholder="e.g. Main Auditorium, Campus Block A">
+                                        <div class="text-danger fs-12 mt-1" th:if="${#fields.hasErrors('location')}" th:errors="*{location}"></div>
+                                    </div>
+                                    <div class="col-md-5">
+                                        <label class="form-label" for="category">Category</label>
+                                        <input type="text" class="form-control" th:field="*{category}" id="category"
+                                               list="eventCategories" placeholder="Reunion, Workshop, Webinar…">
+                                        <datalist id="eventCategories">
+                                            <option value="Reunion"></option>
+                                            <option value="Networking"></option>
+                                            <option value="Workshop"></option>
+                                            <option value="Webinar"></option>
+                                            <option value="Career Fair"></option>
+                                            <option value="Cultural"></option>
+                                        </datalist>
+                                        <div class="text-danger fs-12 mt-1" th:if="${#fields.hasErrors('category')}" th:errors="*{category}"></div>
+                                    </div>
+                                    <div class="col-md-5">
+                                        <label class="form-label" for="capacity">Capacity</label>
+                                        <input type="number" class="form-control" th:field="*{capacity}" id="capacity" min="1" max="100000"
+                                               placeholder="Leave blank for unlimited">
+                                        <div class="text-danger fs-12 mt-1" th:if="${#fields.hasErrors('capacity')}" th:errors="*{capacity}"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card mb-4">
+                            <div class="card-header"><h2 class="section-title">Description</h2></div>
+                            <div class="card-body">
+                                <label class="form-label" for="description">What is the event about? <span class="text-danger">*</span></label>
+                                <textarea class="form-control" th:field="*{description}" id="description" rows="7" maxlength="4000"
+                                          placeholder="Agenda, speakers, who should attend and anything attendees need to bring…"></textarea>
+                                <div class="form-text">Up to 4000 characters.</div>
+                                <div class="text-danger fs-12 mt-1" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-end gap-2">
+                            <a class="btn btn-ghost" th:href="@{${eventsHome}}">Cancel</a>
+                            <button class="btn btn-brand" type="submit">
+                                <i class="bi" th:classappend="${isEdit ? 'bi-check2' : 'bi-calendar-plus'}"></i>
+                                <span th:text="${isEdit ? 'Save changes' : 'Publish event'}">Publish</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-4">
+                        <div class="card mb-4 sticky-side">
+                            <div class="card-body">
+                                <h3 class="section-title mb-2"><i class="bi bi-lightbulb text-warning"></i> Event tips</h3>
+                                <ul class="fs-13 text-muted ps-3 mb-0">
+                                    <li class="mb-2">Set a capacity if the venue has limited seats.</li>
+                                    <li class="mb-2">Include an agenda so people know what to expect.</li>
+                                    <li class="mb-2">Events in the past move to the archive automatically.</li>
+                                    <li>Registrations are tracked and visible from the manage panel.</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card-body">
+                                <h3 class="section-title mb-2"><i class="bi bi-people text-royal"></i> Who can attend?</h3>
+                                <p class="fs-13 text-muted mb-0">
+                                    All active students, alumni and administrators can register for events. You can
+                                    review the attendee list at any time.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </th:block>
+    </main>
+</div>
+
+<div th:replace="~{fragments/layout :: confirmModal}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Discussion forum')}"></head>
+<body class="app-body">
+<div th:replace="~{fragments/layout :: appHeader}"></div>
+
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <main class="app-main">
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <div class="page-head">
+            <div>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a th:href="@{/dashboard}">Dashboard</a></li>
+                        <li class="breadcrumb-item active">Forum</li>
+                    </ol>
+                </nav>
+                <h1 class="page-title mt-1">Discussion forum</h1>
+                <p class="page-sub">Ask questions, share wins and learn from the community.</p>
+            </div>
+            <form class="d-flex gap-2" th:action="@{/forum}" method="get">
+                <div class="input-icon">
+                    <i class="bi bi-search"></i>
+                    <input type="search" class="form-control" name="keyword" th:value="${keyword}" placeholder="Search discussions…">
+                </div>
+                <button class="btn btn-ghost" type="submit">Search</button>
+                <a class="btn btn-ghost" th:if="${keyword != null}" th:href="@{/forum}" title="Clear"><i class="bi bi-x-lg"></i></a>
+            </form>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <!-- Composer -->
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <form class="composer" th:action="@{/forum/posts}" th:object="${postForm}" method="post">
+                            <div th:replace="~{fragments/layout :: avatar(${currentUser}, '')}"></div>
+                            <div class="flex-grow-1">
+                                <textarea class="form-control" th:field="*{content}" rows="3" maxlength="3000" required
+                                          placeholder="Share an update, ask a question or start a discussion…"
+                                          data-counter="#postCounter"></textarea>
+                                <div class="d-flex justify-content-between align-items-center mt-2">
+                                    <span class="fs-12 text-muted" id="postCounter">0 / 3000</span>
+                                    <button class="btn btn-brand btn-sm" type="submit"><i class="bi bi-send"></i> Post</button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="fw-700 text-navy" th:text="${#lists.size(posts)} + ' discussions'">0 discussions</span>
+                    <span class="fs-12 text-muted" th:if="${keyword != null}">
+                        Results for “<span th:text="${keyword}">keyword</span>”
+                    </span>
+                </div>
+
+                <!-- Posts -->
+                <div th:each="post : ${posts}" class="post-card" th:id="'post-' + ${post.id}">
+                    <div class="post-head">
+                        <div th:replace="~{fragments/layout :: avatar(${post.user}, '')}"></div>
+                        <div class="flex-grow-1 min-w-0">
+                            <a class="post-author d-block" th:href="@{/profile/{id}(id=${post.user.id})}"
+                               th:text="${post.user.fullName}">Author</a>
+                            <div class="post-meta">
+                                <span th:text="${post.user.headline}">Headline</span>
+                                <span class="dot-sep"></span>
+                                <span th:text="${#temporals.format(post.createdAt, 'dd MMM yyyy, h:mm a')}">Date</span>
+                            </div>
+                        </div>
+                        <div class="dropdown">
+                            <button class="btn btn-ghost btn-sm" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="bi bi-three-dots"></i>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item" th:href="@{/profile/{id}(id=${post.user.id})}"><i class="bi bi-person"></i> View profile</a></li>
+                                <li>
+                                    <button class="dropdown-item" type="button" data-bs-toggle="collapse"
+                                            th:attr="data-bs-target='#report-' + ${post.id}">
+                                        <i class="bi bi-flag"></i> Report post
+                                    </button>
+                                </li>
+                                <li th:if="${post.user.id == currentUserId or currentUser.role.name() == 'ADMIN'}"><hr class="dropdown-divider"></li>
+                                <li th:if="${post.user.id == currentUserId or currentUser.role.name() == 'ADMIN'}">
+                                    <form th:action="@{/forum/posts/{id}/delete(id=${post.id})}" method="post"
+                                          data-confirm="Delete this post and all its comments?">
+                                        <button class="dropdown-item w-100 text-danger" type="submit"><i class="bi bi-trash"></i> Delete post</button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="post-content" th:text="${post.content}">Content</div>
+
+                    <div class="post-actions">
+                        <button class="post-action" type="button"
+                                th:classappend="${post.isLikedBy(currentUserId)} ? 'liked'"
+                                th:attr="data-like-url=@{/api/posts/{id}/like(id=${post.id})},
+                                         aria-pressed=${post.isLikedBy(currentUserId)}">
+                            <i class="bi" th:classappend="${post.isLikedBy(currentUserId)} ? 'bi-hand-thumbs-up-fill' : 'bi-hand-thumbs-up'"></i>
+                            <span class="like-count" th:text="${#lists.size(post.likes)}">0</span> Likes
+                        </button>
+                        <button class="post-action" type="button" data-bs-toggle="collapse"
+                                th:attr="data-bs-target='#comments-' + ${post.id}">
+                            <i class="bi bi-chat"></i> <span th:text="${#lists.size(post.comments)}">0</span> Comments
+                        </button>
+                        <span class="post-action ms-auto fs-12 text-muted" th:if="${post.user.id == currentUserId}">Your post</span>
+                    </div>
+
+                    <!-- Report -->
+                    <div class="collapse mt-2" th:id="'report-' + ${post.id}">
+                        <form class="p-3 rounded-3" style="background:#fff7ed;" th:action="@{/forum/posts/{id}/report(id=${post.id})}" method="post">
+                            <div class="fw-600 text-navy fs-13 mb-2"><i class="bi bi-flag"></i> Report this post</div>
+                            <select class="form-select form-select-sm mb-2" name="reason" required>
+                                <option value="Spam">Spam or advertising</option>
+                                <option value="Harassment">Harassment or hate speech</option>
+                                <option value="Misinformation">Misinformation</option>
+                                <option value="Inappropriate">Inappropriate content</option>
+                                <option value="Other">Other</option>
+                            </select>
+                            <textarea class="form-control form-control-sm mb-2" name="details" rows="2"
+                                      placeholder="Add any context for the moderators (optional)"></textarea>
+                            <button class="btn btn-danger-soft btn-sm" type="submit">Submit report</button>
+                        </form>
+                    </div>
+
+                    <!-- Comments -->
+                    <div class="collapse" th:id="'comments-' + ${post.id}" th:classappend="${#lists.isEmpty(post.comments)} ? 'show'">
+                        <div class="comments">
+                            <div class="comment" th:each="comment : ${post.comments}">
+                                <div th:replace="~{fragments/layout :: avatar(${comment.user}, 'xs')}"></div>
+                                <div class="comment-body">
+                                    <div class="d-flex justify-content-between align-items-start gap-2">
+                                        <div>
+                                            <span class="who" th:text="${comment.user.fullName}">User</span>
+                                            <span class="text-muted fs-12 ms-1" th:text="${#temporals.format(comment.createdAt, 'dd MMM, h:mm a')}">time</span>
+                                        </div>
+                                        <form th:if="${comment.user.id == currentUserId or currentUser.role.name() == 'ADMIN'}"
+                                              th:action="@{/forum/comments/{id}/delete(id=${comment.id})}" method="post"
+                                              data-confirm="Delete this comment?">
+                                            <input type="hidden" name="postId" th:value="${post.id}">
+                                            <button class="btn btn-sm p-0 text-muted" type="submit" title="Delete comment">
+                                                <i class="bi bi-x-lg" style="font-size:.7rem;"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                    <div th:text="${comment.commentContent}">Comment</div>
+                                </div>
+                            </div>
+
+                            <form class="comment-form" th:action="@{/forum/posts/{id}/comment(id=${post.id})}" method="post">
+                                <input type="text" class="form-control" name="content" maxlength="1000" required
+                                       placeholder="Write a comment…">
+                                <button class="btn btn-brand btn-sm" type="submit"><i class="bi bi-send"></i></button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card card-elevated" th:if="${#lists.isEmpty(posts)}">
+                    <div class="empty-state">
+                        <div class="icon"><i class="bi bi-chat-square-text"></i></div>
+                        <h5>No discussions found</h5>
+                        <p>Be the first to start a conversation — or try a different search.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card mb-4 sticky-side">
+                    <div class="card-header"><h2 class="section-title">Forum guidelines</h2></div>
+                    <div class="card-body">
+                        <ul class="fs-13 text-muted ps-3 mb-0">
+                            <li class="mb-2">Be kind and assume good intent.</li>
+                            <li class="mb-2">No spam, self-promotion or recruiting outside the jobs board.</li>
+                            <li class="mb-2">Keep personal contact details out of public posts.</li>
+                            <li>Report anything that breaks the community rules.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header"><h2 class="section-title">Popular conversations</h2></div>
+                    <div class="card-body">
+                        <div th:each="post, iter : ${posts}" th:if="${iter.index < 4}" class="list-row">
+                            <div th:replace="~{fragments/layout :: avatar(${post.user}, 'xs')}"></div>
+                            <div class="flex-grow-1 min-w-0">
+                                <a class="fs-13 fw-600 text-navy d-block truncate-2" th:href="@{'/forum#post-' + ${post.id}}"
+                                   th:text="${post.content}">Post</a>
+                                <div class="meta">
+                                    <i class="bi bi-chat"></i> <span th:text="${#lists.size(post.comments)}">0</span>
+                                    <span class="dot-sep"></span>
+                                    <i class="bi bi-hand-thumbs-up"></i> <span th:text="${#lists.size(post.likes)}">0</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<div th:replace="~{fragments/layout :: confirmModal}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

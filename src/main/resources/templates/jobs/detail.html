@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head(${job.jobTitle})}"></head>
+<body class="app-body">
+<div th:replace="~{fragments/layout :: appHeader}"></div>
+
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <main class="app-main">
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <div class="page-head">
+            <div>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a th:href="@{/dashboard}">Dashboard</a></li>
+                        <li class="breadcrumb-item"><a th:href="@{/jobs}">Opportunities</a></li>
+                        <li class="breadcrumb-item active" th:text="${job.jobTitle}">Role</li>
+                    </ol>
+                </nav>
+                <h1 class="page-title mt-1" th:text="${job.jobTitle}">Job title</h1>
+                <p class="page-sub" th:text="${job.company} + ' · ' + ${job.location}">Company · Location</p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a class="btn btn-ghost" th:href="@{/jobs}"><i class="bi bi-arrow-left"></i> All opportunities</a>
+                <th:block th:if="${owner}">
+                    <a class="btn btn-ghost" th:href="@{/jobs/{id}/edit(id=${job.id})}"><i class="bi bi-pencil"></i> Edit</a>
+                    <a class="btn btn-brand" th:href="@{/jobs/{id}/applications(id=${job.id})}">
+                        <i class="bi bi-people"></i> Applicants <span class="badge badge-light ms-1" th:text="${applicationCount}">0</span>
+                    </a>
+                </th:block>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <div class="d-flex flex-wrap align-items-start gap-3">
+                            <div class="job-logo" style="width:64px;height:64px;font-size:1.5rem;"
+                                 th:text="${#strings.substring(job.company, 0, 1)}">G</div>
+                            <div class="flex-grow-1 min-w-0">
+                                <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                                    <span class="badge" th:classappend="${job.open} ? 'badge-soft-success' : 'badge-soft-neutral'"
+                                          th:text="${job.open ? 'Accepting applications' : 'Closed'}">Open</span>
+                                    <span class="badge badge-soft-info" th:if="${job.employmentType != null}" th:text="${job.employmentType}">Full-time</span>
+                                    <span class="deadline-chip" th:classappend="${job.daysLeft <= 3} ? 'urgent'"
+                                          th:if="${job.daysLeft >= 0}"
+                                          th:text="${job.daysLeft == 0 ? 'Closes today' : job.daysLeft + ' days left'}">12 days left</span>
+                                </div>
+                                <div class="d-flex flex-wrap gap-4 fs-13 text-muted mt-2">
+                                    <span><i class="bi bi-geo-alt"></i> <span th:text="${job.location}">Location</span></span>
+                                    <span th:if="${job.salaryRange != null}"><i class="bi bi-cash-stack"></i> <span th:text="${job.salaryRange}">Salary</span></span>
+                                    <span><i class="bi bi-calendar-x"></i> Apply by <span th:text="${#temporals.format(job.applicationDeadline, 'dd MMM yyyy')}">date</span></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mb-4">
+                    <div class="card-header"><h2 class="section-title"><i class="bi bi-file-text text-royal me-1"></i> Role description</h2></div>
+                    <div class="card-body">
+                        <p class="fs-14 mb-0" style="white-space: pre-line; color:#42536a;" th:text="${job.jobDescription}">Description</p>
+                    </div>
+                </div>
+
+                <div class="card mb-4" th:if="${job.eligibility != null and !#strings.isEmpty(job.eligibility)}">
+                    <div class="card-header"><h2 class="section-title"><i class="bi bi-check2-square text-royal me-1"></i> Eligibility</h2></div>
+                    <div class="card-body">
+                        <p class="fs-14 mb-0" style="white-space: pre-line; color:#42536a;" th:text="${job.eligibility}">Eligibility</p>
+                    </div>
+                </div>
+
+                <!-- Apply / application status -->
+                <div class="card" th:if="${isStudent}">
+                    <div class="card-header">
+                        <h2 class="section-title"><i class="bi bi-send text-royal me-1"></i> Apply for this role</h2>
+                    </div>
+                    <div class="card-body">
+                        <div th:if="${jobApplication != null}">
+                            <div class="alert alert-success d-flex align-items-start gap-2 mb-3">
+                                <i class="bi bi-check-circle-fill mt-1"></i>
+                                <div>
+                                    <div class="fw-600">Application submitted</div>
+                                    <div class="fs-13" th:text="'Applied on ' + ${#temporals.format(jobApplication.appliedAt, 'dd MMM yyyy, h:mm a')}">Date</div>
+                                </div>
+                                <span class="badge badge-soft-info ms-auto" th:text="${jobApplication.applicationStatus.label}">Applied</span>
+                            </div>
+                            <div class="mb-2 fs-13">
+                                <span class="text-muted">Resume:</span>
+                                <a class="fw-600" th:href="@{/files/resume/{id}(id=${jobApplication.id})}"
+                                   th:text="${jobApplication.resumeOriginalName != null ? jobApplication.resumeOriginalName : 'Download resume'}">resume.pdf</a>
+                            </div>
+                            <div th:if="${jobApplication.coverNote != null}">
+                                <div class="fs-12 fw-700 text-muted text-uppercase mb-1" style="letter-spacing:.06em;">Your cover note</div>
+                                <p class="fs-13 text-muted mb-0" style="white-space: pre-line;" th:text="${jobApplication.coverNote}">Note</p>
+                            </div>
+                        </div>
+
+                        <div th:if="${jobApplication == null}">
+                            <div class="alert alert-warning" th:if="${not job.open}">
+                                <i class="bi bi-lock"></i> This opportunity is no longer accepting applications.
+                            </div>
+                            <form th:if="${job.open}" th:action="@{/jobs/{id}/apply(id=${job.id})}" method="post"
+                                  enctype="multipart/form-data">
+                                <div class="mb-3">
+                                    <label class="form-label" for="resume">Resume <span class="text-danger">*</span></label>
+                                    <input type="file" class="form-control" id="resume" name="resume" required
+                                           accept=".pdf,.doc,.docx"
+                                           data-file-label="#resumeLabel" data-empty-label="No file selected">
+                                    <div class="form-text">
+                                        PDF, DOC or DOCX · up to 5 MB. Selected: <span id="resumeLabel" class="text-muted">No file selected</span>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label" for="coverNote">Cover note</label>
+                                    <textarea class="form-control" id="coverNote" name="coverNote" rows="4" maxlength="2000"
+                                              placeholder="Why are you a great fit for this role?"></textarea>
+                                </div>
+                                <button class="btn btn-brand" type="submit"><i class="bi bi-send"></i> Submit application</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Owner controls -->
+                <div class="card" th:if="${owner}">
+                    <div class="card-header"><h2 class="section-title"><i class="bi bi-gear text-royal me-1"></i> Manage this posting</h2></div>
+                    <div class="card-body d-flex flex-wrap gap-2">
+                        <a class="btn btn-ghost" th:href="@{/jobs/{id}/edit(id=${job.id})}"><i class="bi bi-pencil"></i> Edit details</a>
+                        <form th:action="@{/jobs/{id}/toggle(id=${job.id})}" method="post">
+                            <button class="btn btn-soft" type="submit">
+                                <i class="bi bi-toggle2-on"></i>
+                                <span th:text="${job.active ? 'Close applications' : 'Reopen applications'}">Toggle</span>
+                            </button>
+                        </form>
+                        <form class="ms-auto" th:action="@{/jobs/{id}/delete(id=${job.id})}" method="post"
+                              data-confirm="Delete this job posting and all applications? This cannot be undone.">
+                            <button class="btn btn-danger-soft" type="submit"><i class="bi bi-trash"></i> Delete posting</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card mb-4">
+                    <div class="card-header"><h2 class="section-title">Posted by</h2></div>
+                    <div class="card-body">
+                        <div class="d-flex align-items-center gap-3">
+                            <div th:replace="~{fragments/layout :: avatar(${job.alumni}, 'lg')}"></div>
+                            <div class="min-w-0">
+                                <a class="fw-700 text-navy d-block text-truncate" th:href="@{/profile/{id}(id=${job.alumni.id})}"
+                                   th:text="${job.alumni.fullName}">Alumni</a>
+                                <div class="fs-12 text-muted text-truncate" th:text="${job.alumni.headline}">Headline</div>
+                            </div>
+                        </div>
+                        <div class="divider"></div>
+                        <div class="fs-12 text-muted mb-1">Posted on</div>
+                        <div class="fs-13 fw-600 text-navy" th:text="${#temporals.format(job.createdAt, 'dd MMMM yyyy')}">Date</div>
+                        <a class="btn btn-ghost btn-sm w-100 mt-3" th:href="@{/profile/{id}(id=${job.alumni.id})}">
+                            <i class="bi bi-person"></i> View poster profile
+                        </a>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header"><h2 class="section-title">At a glance</h2></div>
+                    <div class="card-body">
+                        <div class="list-row">
+                            <span class="icon-tile bg-soft-blue"><i class="bi bi-building"></i></span>
+                            <div>
+                                <div class="fs-12 text-muted">Company</div>
+                                <div class="fs-13 fw-600 text-navy" th:text="${job.company}">Company</div>
+                            </div>
+                        </div>
+                        <div class="list-row">
+                            <span class="icon-tile bg-soft-blue"><i class="bi bi-clock"></i></span>
+                            <div>
+                                <div class="fs-12 text-muted">Employment type</div>
+                                <div class="fs-13 fw-600 text-navy" th:text="${job.employmentType != null ? job.employmentType : 'Full-time'}">Full-time</div>
+                            </div>
+                        </div>
+                        <div class="list-row">
+                            <span class="icon-tile bg-soft-blue"><i class="bi bi-people"></i></span>
+                            <div>
+                                <div class="fs-12 text-muted">Applicants</div>
+                                <div class="fs-13 fw-600 text-navy" th:text="${applicationCount}">0</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<div th:replace="~{fragments/layout :: confirmModal}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head(${editing ? 'Edit opportunity' : 'Post opportunity'})}"></head>
+<body class="app-body">
+<div th:replace="~{fragments/layout :: appHeader}"></div>
+
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <main class="app-main">
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <div class="page-head">
+            <div>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a th:href="@{/dashboard}">Dashboard</a></li>
+                        <li class="breadcrumb-item"><a th:href="@{/jobs}">Opportunities</a></li>
+                        <li class="breadcrumb-item active" th:text="${editing ? 'Edit' : 'New posting'}">New posting</li>
+                    </ol>
+                </nav>
+                <h1 class="page-title mt-1" th:text="${editing ? 'Edit opportunity' : 'Post an opportunity'}">Post an opportunity</h1>
+                <p class="page-sub">Share a role with students and fellow alumni.</p>
+            </div>
+            <a class="btn btn-ghost" th:href="${editing and job != null} ? @{/jobs/{id}(id=${job.id})} : @{/jobs}">
+                <i class="bi bi-x-lg"></i> Cancel
+            </a>
+        </div>
+
+        <form th:action="${editing} ? @{/jobs/{id}/edit(id=${job.id})} : @{/jobs}"
+              th:object="${jobForm}" method="post" novalidate>
+            <div class="row g-4">
+                <div class="col-lg-8">
+                    <div class="card mb-4">
+                        <div class="card-header"><h2 class="section-title">Role basics</h2></div>
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <div class="col-md-7">
+                                    <label class="form-label" for="jobTitle">Job title <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" th:field="*{jobTitle}" id="jobTitle"
+                                           placeholder="e.g. Backend Engineer">
+                                    <div class="text-danger fs-12 mt-1" th:if="${#fields.hasErrors('jobTitle')}" th:errors="*{jobTitle}"></div>
+                                </div>
+                                <div class="col-md-5">
+                                    <label class="form-label" for="company">Company <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" th:field="*{company}" id="company"
+                                           placeholder="e.g. Google">
+                                    <div class="text-danger fs-12 mt-1" th:if="${#fields.hasErrors('company')}" th:errors="*{company}"></div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label" for="location">Location <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" th:field="*{location}" id="location"
+                                           placeholder="e.g. Bengaluru (Hybrid)">
+                                    <div class="text-danger fs-12 mt-1" th:if="${#fields.hasErrors('location')}" th:errors="*{location}"></div>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label" for="employmentType">Type</label>
+                                    <select class="form-select" th:field="*{employmentType}" id="employmentType">
+                                        <option value="Full-time">Full-time</option>
+                                        <option value="Part-time">Part-time</option>
+                                        <option value="Internship">Internship</option>
+                                        <option value="Contract">Contract</option>
+                                        <option value="Remote">Remote</option>
+                                    </select>
+                                    <div class="text-danger fs-12 mt-1" th:if="${#fields.hasErrors('employmentType')}" th:errors="*{employmentType}"></div>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label" for="salaryRange">Compensation</label>
+                                    <input type="text" class="form-control" th:field="*{salaryRange}" id="salaryRange"
+                                           placeholder="e.g. ₹18–24 LPA">
+                                    <div class="text-danger fs-12 mt-1" th:if="${#fields.hasErrors('salaryRange')}" th:errors="*{salaryRange}"></div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label" for="applicationDeadline">Application deadline <span class="text-danger">*</span></label>
+                                    <input type="date" class="form-control" th:field="*{applicationDeadline}" id="applicationDeadline">
+                                    <div class="text-danger fs-12 mt-1" th:if="${#fields.hasErrors('applicationDeadline')}" th:errors="*{applicationDeadline}"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card mb-4">
+                        <div class="card-header"><h2 class="section-title">Details</h2></div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <label class="form-label" for="jobDescription">Role description <span class="text-danger">*</span></label>
+                                <textarea class="form-control" th:field="*{jobDescription}" id="jobDescription" rows="7" maxlength="5000"
+                                          placeholder="Responsibilities, team, technologies and what makes the role exciting…"></textarea>
+                                <div class="form-text">Up to 5000 characters.</div>
+                                <div class="text-danger fs-12 mt-1" th:if="${#fields.hasErrors('jobDescription')}" th:errors="*{jobDescription}"></div>
+                            </div>
+                            <div>
+                                <label class="form-label" for="eligibility">Eligibility</label>
+                                <textarea class="form-control" th:field="*{eligibility}" id="eligibility" rows="4" maxlength="3000"
+                                          placeholder="Graduation year, degree, required skills or experience…"></textarea>
+                                <div class="text-danger fs-12 mt-1" th:if="${#fields.hasErrors('eligibility')}" th:errors="*{eligibility}"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2">
+                        <a class="btn btn-ghost" th:href="@{/jobs}">Cancel</a>
+                        <button class="btn btn-brand" type="submit">
+                            <i class="bi" th:classappend="${editing ? 'bi-check2' : 'bi-send'}"></i>
+                            <span th:text="${editing ? 'Save changes' : 'Publish opportunity'}">Publish</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="col-lg-4">
+                    <div class="card mb-4 sticky-side">
+                        <div class="card-body">
+                            <h3 class="section-title mb-2"><i class="bi bi-lightbulb text-warning"></i> Posting tips</h3>
+                            <ul class="fs-13 text-muted ps-3 mb-0">
+                                <li class="mb-2">Lead with the impact the hire will have, not a keyword list.</li>
+                                <li class="mb-2">Be explicit about location and remote policy.</li>
+                                <li class="mb-2">Mention eligibility so students can self-select.</li>
+                                <li>Set a realistic deadline — roles close automatically.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-body">
+                            <h3 class="section-title mb-2"><i class="bi bi-people text-royal"></i> Who sees this?</h3>
+                            <p class="fs-13 text-muted mb-0">
+                                Every verified student and alumnus can browse this role. Students apply with a resume
+                                and you can track their status from the applicants dashboard.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </main>
+</div>
+
+<div th:replace="~{fragments/layout :: confirmModal}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

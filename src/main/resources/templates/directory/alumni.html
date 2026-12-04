@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Alumni directory')}"></head>
+<body class="app-body">
+<div th:replace="~{fragments/layout :: appHeader}"></div>
+
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <main class="app-main">
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <div class="page-head">
+            <div>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a th:href="@{/dashboard}">Dashboard</a></li>
+                        <li class="breadcrumb-item active">Alumni directory</li>
+                    </ol>
+                </nav>
+                <h1 class="page-title mt-1">Alumni directory</h1>
+                <p class="page-sub">Find alumni by department, company, graduation year or skill.</p>
+            </div>
+            <span class="badge badge-soft-info align-self-center" th:text="${resultCount} + ' alumni found'">0 found</span>
+        </div>
+
+        <form class="filter-bar" th:action="@{/directory}" method="get">
+            <div class="row g-2 align-items-end">
+                <div class="col-lg-4">
+                    <label class="form-label">Search</label>
+                    <div class="input-icon">
+                        <i class="bi bi-search"></i>
+                        <input type="search" class="form-control" name="keyword" th:value="${keyword}"
+                               placeholder="Name, company, skill, bio…">
+                    </div>
+                </div>
+                <div class="col-6 col-lg-2">
+                    <label class="form-label">Department</label>
+                    <select class="form-select" name="department">
+                        <option value="">All departments</option>
+                        <option th:each="d : ${departments}" th:value="${d}" th:text="${d}"
+                                th:selected="${department == d}">Department</option>
+                    </select>
+                </div>
+                <div class="col-6 col-lg-2">
+                    <label class="form-label">Graduation year</label>
+                    <select class="form-select" name="graduationYear">
+                        <option value="">Any year</option>
+                        <option th:each="y : ${graduationYears}" th:value="${y}" th:text="${y}"
+                                th:selected="${graduationYear != null and graduationYear == y}">2020</option>
+                    </select>
+                </div>
+                <div class="col-lg-2">
+                    <label class="form-label">Company</label>
+                    <select class="form-select" name="company">
+                        <option value="">Any company</option>
+                        <option th:each="c : ${companies}" th:value="${c}" th:text="${c}"
+                                th:selected="${company == c}">Company</option>
+                    </select>
+                </div>
+                <div class="col-lg-2">
+                    <label class="form-label">Skill</label>
+                    <input type="text" class="form-control" name="skill" th:value="${skill}" placeholder="e.g. Java">
+                </div>
+                <div class="col-lg-8 d-flex flex-wrap gap-3 align-items-center mt-2">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="mentorsOnly" value="true" id="mentorsOnly"
+                               th:checked="${mentorsOnly}">
+                        <label class="form-check-label" for="mentorsOnly">Open to mentoring</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="verifiedOnly" value="true" id="verifiedOnly"
+                               th:checked="${verifiedOnly}">
+                        <label class="form-check-label" for="verifiedOnly">Verified alumni only</label>
+                    </div>
+                </div>
+                <div class="col-lg-4 d-flex gap-2 justify-content-lg-end mt-2">
+                    <button class="btn btn-brand" type="submit"><i class="bi bi-funnel"></i> Apply filters</button>
+                    <a class="btn btn-ghost" th:href="@{/directory}"><i class="bi bi-arrow-counterclockwise"></i> Reset</a>
+                </div>
+            </div>
+        </form>
+
+        <div class="row g-4">
+            <div class="col-md-6 col-xl-4" th:each="profile : ${alumni}">
+                <div class="alumni-card">
+                    <div class="head">
+                        <div th:replace="~{fragments/layout :: avatar(${profile.user}, 'lg')}"></div>
+                        <div class="min-w-0 flex-grow-1">
+                            <a class="name d-block text-truncate" th:href="@{/profile/{id}(id=${profile.user.id})}"
+                               th:text="${profile.user.fullName}">Name</a>
+                            <div class="role text-truncate" th:text="${profile.jobTitle}">Job title</div>
+                            <div class="meta text-truncate" th:text="${profile.currentCompany}">Company</div>
+                            <div class="d-flex flex-wrap gap-1 mt-2">
+                                <span class="badge badge-soft-neutral" th:if="${profile.department != null}" th:text="${profile.department}">Dept</span>
+                                <span class="badge badge-soft-info" th:if="${profile.graduationYear != null}" th:text="'Class of ' + ${profile.graduationYear}">Class</span>
+                                <span class="badge badge-soft-success" th:if="${profile.verified}"><i class="bi bi-patch-check-fill"></i> Verified</span>
+                                <span class="badge badge-soft-purple" th:if="${profile.mentoringAvailable}">Mentor</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p class="bio" th:text="${profile.bio != null ? profile.bio : 'Alumnus of the university network.'}">Bio</p>
+
+                    <div class="skills mb-3">
+                        <span class="skill-tag" th:each="s, iter : ${#strings.arraySplit(profile.skills != null ? profile.skills : '', ',')}"
+                              th:if="${iter.index < 3 and !#strings.isEmpty(#strings.trim(s))}" th:text="${#strings.trim(s)}">Skill</span>
+                        <span class="skill-tag more" th:if="${profile.skills != null and #strings.arraySplit(profile.skills, ',').length > 3}"
+                              th:text="${'+' + (#strings.arraySplit(profile.skills, ',').length - 3)}">+2</span>
+                    </div>
+
+                    <div class="d-flex gap-2 mt-auto">
+                        <a class="btn btn-ghost btn-sm flex-grow-1" th:href="@{/profile/{id}(id=${profile.user.id})}">View profile</a>
+                        <th:block th:with="status=${statuses[profile.user.id]}">
+                            <form th:if="${status == 'NONE'}" th:action="@{/connections/request/{id}(id=${profile.user.id})}" method="post">
+                                <button class="btn btn-brand btn-sm" type="submit"><i class="bi bi-person-plus"></i> Connect</button>
+                            </form>
+                            <button th:if="${status == 'PENDING_SENT'}" class="btn btn-soft btn-sm" type="button" disabled>Requested</button>
+                            <a th:if="${status == 'PENDING_RECEIVED'}" class="btn btn-soft btn-sm" th:href="@{/connections}">Respond</a>
+                            <a th:if="${status == 'ACCEPTED'}" class="btn btn-soft btn-sm" th:href="@{/messages/{id}(id=${profile.user.id})}">
+                                <i class="bi bi-chat-dots"></i> Message
+                            </a>
+                        </th:block>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12" th:if="${#lists.isEmpty(alumni)}">
+                <div class="card card-elevated">
+                    <div class="empty-state">
+                        <div class="icon"><i class="bi bi-search"></i></div>
+                        <h5>No alumni match those filters</h5>
+                        <p>Try broadening your search — remove a filter or search for a different skill.</p>
+                        <a class="btn btn-brand btn-sm" th:href="@{/directory}">Clear all filters</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<div th:replace="~{fragments/layout :: confirmModal}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

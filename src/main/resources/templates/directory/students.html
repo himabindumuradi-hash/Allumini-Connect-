@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Student directory')}"></head>
+<body class="app-body">
+<div th:replace="~{fragments/layout :: appHeader}"></div>
+
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <main class="app-main">
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <div class="page-head">
+            <div>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a th:href="@{/alumni/dashboard}">Dashboard</a></li>
+                        <li class="breadcrumb-item active">Student directory</li>
+                    </ol>
+                </nav>
+                <h1 class="page-title mt-1">Student directory</h1>
+                <p class="page-sub">Discover students looking for mentorship and opportunities.</p>
+            </div>
+            <span class="badge badge-soft-info align-self-center" th:text="${resultCount} + ' students found'">0 found</span>
+        </div>
+
+        <form class="filter-bar" th:action="@{/students}" method="get">
+            <div class="row g-2 align-items-end">
+                <div class="col-lg-8">
+                    <label class="form-label">Search</label>
+                    <div class="input-icon">
+                        <i class="bi bi-search"></i>
+                        <input type="search" class="form-control" name="keyword" th:value="${keyword}"
+                               placeholder="Name, department, skills, interests…">
+                    </div>
+                </div>
+                <div class="col-lg-4 d-flex gap-2">
+                    <button class="btn btn-brand flex-grow-1" type="submit"><i class="bi bi-search"></i> Search</button>
+                    <a class="btn btn-ghost" th:href="@{/students}"><i class="bi bi-arrow-counterclockwise"></i> Reset</a>
+                </div>
+            </div>
+        </form>
+
+        <div class="row g-4">
+            <div class="col-md-6 col-xl-4" th:each="student : ${students}">
+                <div class="alumni-card">
+                    <div class="head">
+                        <div th:replace="~{fragments/layout :: avatar(${student.user}, 'lg')}"></div>
+                        <div class="min-w-0 flex-grow-1">
+                            <a class="name d-block text-truncate" th:href="@{/profile/{id}(id=${student.user.id})}"
+                               th:text="${student.user.fullName}">Name</a>
+                            <div class="role text-truncate" th:text="${student.department}">Department</div>
+                            <div class="meta text-truncate" th:if="${student.graduationYear != null}"
+                                 th:text="'Class of ' + ${student.graduationYear}">Class</div>
+                            <div class="d-flex flex-wrap gap-1 mt-2">
+                                <span class="badge badge-soft-info" th:if="${student.enrollmentNumber != null}" th:text="${student.enrollmentNumber}">Roll</span>
+                                <span class="badge badge-soft-neutral" th:if="${student.location != null}" th:text="${student.location}">Location</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p class="bio" th:text="${student.bio != null ? student.bio : 'Student at the university.'}">Bio</p>
+
+                    <div class="skills mb-3">
+                        <span class="skill-tag" th:each="s, iter : ${#strings.arraySplit(student.skills != null ? student.skills : '', ',')}"
+                              th:if="${iter.index < 3 and !#strings.isEmpty(#strings.trim(s))}" th:text="${#strings.trim(s)}">Skill</span>
+                    </div>
+
+                    <div class="d-flex gap-2 mt-auto">
+                        <a class="btn btn-ghost btn-sm flex-grow-1" th:href="@{/profile/{id}(id=${student.user.id})}">View profile</a>
+                        <form th:if="${student.user.id != currentUserId}"
+                              th:action="@{/connections/request/{id}(id=${student.user.id})}" method="post">
+                            <button class="btn btn-brand btn-sm" type="submit"><i class="bi bi-person-plus"></i> Connect</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12" th:if="${#lists.isEmpty(students)}">
+                <div class="card card-elevated">
+                    <div class="empty-state">
+                        <div class="icon"><i class="bi bi-mortarboard"></i></div>
+                        <h5>No students found</h5>
+                        <p>Try a different keyword or clear the search.</p>
+                        <a class="btn btn-brand btn-sm" th:href="@{/students}">Clear search</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<div th:replace="~{fragments/layout :: confirmModal}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('University Alumni Network')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<!-- ================= HERO ================= -->
+<section class="landing-hero">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <span class="hero-eyebrow"><span class="dot"></span> Trusted by your university community</span>
+                <h1 class="hero-title">
+                    Your university network,<br>
+                    built for <span class="grad">what's next.</span>
+                </h1>
+                <p class="hero-copy">
+                    AlumniConnect brings students, alumni and opportunities into one trusted space.
+                    Find a mentor, reconnect with classmates, discover internships and grow your career —
+                    all within your university community.
+                </p>
+                <div class="hero-actions">
+                    <a class="btn btn-brand btn-lg" th:href="@{/register}">
+                        Join the network <i class="bi bi-arrow-right"></i>
+                    </a>
+                    <a class="btn btn-ghost btn-lg" th:href="@{/login}">
+                        <i class="bi bi-box-arrow-in-right"></i> Sign in
+                    </a>
+                </div>
+                <div class="hero-proof">
+                    <div class="avatar-stack">
+                        <div th:each="profile, iter : ${featuredAlumni}" th:if="${iter.index < 4}"
+                             th:replace="~{fragments/layout :: avatar(${profile.user}, 'sm')}"></div>
+                    </div>
+                    <div class="text">
+                        <strong th:text="${stats.totalAlumni + stats.totalStudents}+ ' members'">1,200 members</strong><br>
+                        across <span th:text="${stats.totalConnections}">340</span> connections and counting
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="hero-visual">
+                    <div class="hero-glow"></div>
+                    <div class="hero-mockup">
+                        <div class="mock-top">
+                            <span></span><span></span><span></span>
+                            <span style="width:auto;height:auto;background:transparent;color:#cfe3f5;font-size:.66rem;margin-left:auto;border-radius:0;">alumniconnect.edu / dashboard</span>
+                        </div>
+                        <div class="mock-body">
+                            <div class="mock-profile">
+                                <div class="avatar avatar-sm avatar-purple">AM</div>
+                                <div class="flex-grow-1">
+                                    <div class="mock-line" style="width:45%;background:#cfdff0;"></div>
+                                    <div class="mock-line w-60" style="height:5px;"></div>
+                                </div>
+                                <span class="badge badge-soft-success">Verified</span>
+                            </div>
+                            <div class="mock-profile">
+                                <div class="avatar avatar-sm">PS</div>
+                                <div class="flex-grow-1">
+                                    <div class="mock-line" style="width:55%;background:#cfdff0;"></div>
+                                    <div class="mock-line w-40" style="height:5px;"></div>
+                                </div>
+                                <span class="badge badge-soft-info">Mentor</span>
+                            </div>
+                            <div class="mock-profile" style="margin-bottom:0;">
+                                <div class="avatar avatar-sm avatar-teal">RK</div>
+                                <div class="flex-grow-1">
+                                    <div class="mock-line" style="width:50%;background:#cfdff0;"></div>
+                                    <div class="mock-line w-60" style="height:5px;"></div>
+                                </div>
+                                <span class="badge badge-soft-purple">Hiring</span>
+                            </div>
+                            <div class="mock-stat-row">
+                                <div class="mock-stat"><strong th:text="${stats.totalConnections}">340</strong><span>Connections</span></div>
+                                <div class="mock-stat"><strong th:text="${stats.openJobs}">12</strong><span>Open roles</span></div>
+                                <div class="mock-stat"><strong th:text="${stats.upcomingEvents}">5</strong><span>Events</span></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="floating-card one">
+                        <span class="fc-icon bg-soft-green"><i class="bi bi-person-check"></i></span>
+                        <div><strong>Mentorship accepted</strong><span>Priya is now your mentor</span></div>
+                    </div>
+                    <div class="floating-card two">
+                        <span class="fc-icon bg-soft-purple"><i class="bi bi-briefcase"></i></span>
+                        <div><strong>New opportunity</strong><span>Backend Engineer · Google</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ================= TRUST STRIP ================= -->
+<section class="trust-strip">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-6 col-lg-3">
+                <div class="trust-item">
+                    <i class="bi bi-people"></i>
+                    <div><strong th:text="${stats.totalAlumni}">7</strong><span>Alumni mentors &amp; leaders</span></div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="trust-item">
+                    <i class="bi bi-mortarboard"></i>
+                    <div><strong th:text="${stats.totalStudents}">5</strong><span>Students building careers</span></div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="trust-item">
+                    <i class="bi bi-briefcase"></i>
+                    <div><strong th:text="${stats.openJobs}">5</strong><span>Live opportunities</span></div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="trust-item">
+                    <i class="bi bi-calendar-event"></i>
+                    <div><strong th:text="${stats.upcomingEvents}">4</strong><span>Upcoming events</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ================= FEATURES ================= -->
+<section class="landing-section" id="features">
+    <div class="container">
+        <div class="text-center mb-5">
+            <span class="section-eyebrow">Why AlumniConnect</span>
+            <h2 class="section-heading">Everything your alumni community needs</h2>
+            <p class="section-lede mx-auto">
+                Purpose-built for universities — not a generic social network. Every feature is designed
+                to turn campus relationships into career momentum.
+            </p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-4 reveal">
+                <div class="feature-card">
+                    <div class="feature-icon bg-soft-blue"><i class="bi bi-people"></i></div>
+                    <h3>Smart alumni directory</h3>
+                    <p>Search by department, graduation year, company or skill. See verified alumni and connect with the right people in seconds.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4 reveal">
+                <div class="feature-card">
+                    <div class="feature-icon bg-soft-purple"><i class="bi bi-mortarboard"></i></div>
+                    <h3>Mentorship that matches</h3>
+                    <p>Our transparent rule-based matching scores alumni on department, shared skills, interests and experience — so every introduction is relevant.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4 reveal">
+                <div class="feature-card">
+                    <div class="feature-icon bg-soft-green"><i class="bi bi-briefcase"></i></div>
+                    <h3>Real opportunities</h3>
+                    <p>Alumni post jobs and internships. Students apply with a resume and track every application from applied to selected.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4 reveal">
+                <div class="feature-card">
+                    <div class="feature-icon bg-soft-orange"><i class="bi bi-calendar-event"></i></div>
+                    <h3>Events worth showing up for</h3>
+                    <p>Summits, reunions, mentorship circles and fireside chats — with one-click registration and reminders in your notification centre.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4 reveal">
+                <div class="feature-card">
+                    <div class="feature-icon bg-soft-blue"><i class="bi bi-chat-square-text"></i></div>
+                    <h3>A professional forum</h3>
+                    <p>Share updates, ask questions and learn from alumni experiences. Moderated by administrators to keep conversations constructive.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4 reveal">
+                <div class="feature-card">
+                    <div class="feature-icon bg-soft-red"><i class="bi bi-shield-lock"></i></div>
+                    <h3>Private by design</h3>
+                    <p>Messages are limited to accepted connections, resumes are access-controlled, and every password is protected with BCrypt hashing.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ================= HOW IT WORKS ================= -->
+<section class="landing-section alt">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-5">
+                <span class="section-eyebrow">How it works</span>
+                <h2 class="section-heading">From campus to career in three steps</h2>
+                <p class="section-lede">
+                    Whether you are a student looking for direction or an alumnus ready to give back,
+                    getting started takes less than five minutes.
+                </p>
+                <a class="btn btn-brand mt-2" th:href="@{/register}">Create your account <i class="bi bi-arrow-right"></i></a>
+            </div>
+            <div class="col-lg-7">
+                <div class="row g-4">
+                    <div class="col-md-4">
+                        <div class="step-card">
+                            <div class="step-num">01</div>
+                            <h4>Create your profile</h4>
+                            <p>Register as a student or alumni, add your department and build a profile that stands out.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="step-card">
+                            <div class="step-num">02</div>
+                            <h4>Find your people</h4>
+                            <p>Search the directory, send connection requests and get matched with mentors who share your goals.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="step-card">
+                            <div class="step-num">03</div>
+                            <h4>Grow together</h4>
+                            <p>Message your connections, apply to opportunities and join events that move your career forward.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ================= COMMUNITY ================= -->
+<section class="landing-section" id="community">
+    <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+            <div>
+                <span class="section-eyebrow">The community</span>
+                <h2 class="section-heading mb-1">Meet a few of our alumni</h2>
+                <p class="section-lede mb-0">Engineers, founders, designers and leaders — all from your university.</p>
+            </div>
+            <a class="btn btn-soft" th:href="@{/register}">Explore the full directory <i class="bi bi-arrow-up-right"></i></a>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-4" th:each="profile : ${featuredAlumni}" th:if="${profileStat.index < 6}">
+                <div class="alumni-preview-card">
+                    <div class="d-flex align-items-start gap-3">
+                        <div th:replace="~{fragments/layout :: avatar(${profile.user}, 'lg')}"></div>
+                        <div class="min-w-0">
+                            <div class="fw-700 text-navy" th:text="${profile.user.fullName}">Alumni</div>
+                            <div class="fs-13 text-muted" th:text="${profile.jobTitle + ' · ' + profile.currentCompany}">Role</div>
+                            <div class="d-flex flex-wrap gap-1 mt-2">
+                                <span class="badge badge-soft-neutral" th:text="${profile.department}">Dept</span>
+                                <span class="badge badge-soft-info" th:text="'Class of ' + ${profile.graduationYear}">Class</span>
+                                <span class="badge badge-soft-success" th:if="${profile.verified}"><i class="bi bi-patch-check-fill"></i> Verified</span>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="fs-13 text-muted mt-3 mb-2 truncate-2" th:text="${profile.bio}">Bio</p>
+                    <div class="d-flex flex-wrap gap-1">
+                        <span class="skill-tag" th:each="skill, s : ${#strings.arraySplit(profile.skills != null ? profile.skills : '', ',')}"
+                              th:if="${s.index < 3}" th:text="${#strings.trim(skill)}">Skill</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ================= EVENTS ================= -->
+<section class="landing-section alt" id="events">
+    <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+            <div>
+                <span class="section-eyebrow">What's happening</span>
+                <h2 class="section-heading mb-1">Upcoming alumni events</h2>
+                <p class="section-lede mb-0">Show up, reconnect and learn something new.</p>
+            </div>
+            <a class="btn btn-soft" th:href="@{/events}">View all events <i class="bi bi-arrow-up-right"></i></a>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4" th:each="event : ${upcomingEvents}">
+                <div class="event-card">
+                    <div class="event-banner">
+                        <span class="cat" th:text="${event.category}">Networking</span>
+                    </div>
+                    <div class="event-body">
+                        <div class="d-flex gap-3">
+                            <div class="event-date-badge">
+                                <div class="m" th:text="${#temporals.format(event.eventDate, 'MMM')}">NOV</div>
+                                <div class="d" th:text="${#temporals.format(event.eventDate, 'dd')}">14</div>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="event-title" th:text="${event.title}">Event</div>
+                                <div class="event-meta">
+                                    <span><i class="bi bi-geo-alt"></i><span th:text="${event.location}">Location</span></span>
+                                    <span><i class="bi bi-clock"></i><span th:text="${#temporals.format(event.eventDate, 'h:mm a')}">Time</span></span>
+                                </div>
+                            </div>
+                        </div>
+                        <a class="btn btn-ghost btn-sm mt-3 w-100" th:href="@{/events/{id}(id=${event.id})}">Event details <i class="bi bi-arrow-right"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12" th:if="${#lists.isEmpty(upcomingEvents)}">
+                <div class="card card-elevated p-4 text-center text-muted">New events are being planned — check back soon.</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ================= TESTIMONIALS ================= -->
+<section class="landing-section" id="stories">
+    <div class="container">
+        <div class="text-center mb-5">
+            <span class="section-eyebrow">Alumni stories</span>
+            <h2 class="section-heading">Relationships that changed careers</h2>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="testimonial-card">
+                    <div class="stars"><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i></div>
+                    <p>“I found my first internship through an alumnus I connected with on AlumniConnect. The mentorship circle gave me the confidence to apply.”</p>
+                    <div class="testimonial-who">
+                        <div class="avatar avatar-sm">AG</div>
+                        <div><strong>Aarav Gupta</strong><span>Computer Science, Class of 2026</span></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="testimonial-card">
+                    <div class="stars"><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i></div>
+                    <p>“The matching score actually explained why a mentor was a good fit. It felt thoughtful, not like a random recommendation engine.”</p>
+                    <div class="testimonial-who">
+                        <div class="avatar avatar-sm avatar-purple">DP</div>
+                        <div><strong>Diya Patel</strong><span>Computer Science, Class of 2027</span></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="testimonial-card">
+                    <div class="stars"><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i></div>
+                    <p>“As an alumna, posting a role here reaches students who already trust the university network. The quality of applications is outstanding.”</p>
+                    <div class="testimonial-who">
+                        <div class="avatar avatar-sm avatar-teal">MK</div>
+                        <div><strong>Meera Krishnan</strong><span>Design Lead, Class of 2019</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ================= CTA ================= -->
+<section class="pb-5">
+    <div class="container">
+        <div class="cta-band">
+            <div class="row align-items-center g-4">
+                <div class="col-lg-8">
+                    <h2 class="mb-2">Your university network is waiting.</h2>
+                    <p class="mb-0">Join students and alumni who are building careers, sharing opportunities and staying connected.</p>
+                </div>
+                <div class="col-lg-4 text-lg-end">
+                    <a class="btn btn-light btn-lg" th:href="@{/register}">Get started free <i class="bi bi-arrow-right"></i></a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

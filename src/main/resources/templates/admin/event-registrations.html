@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Event registrations')}"></head>
+<body class="app-body">
+<div th:replace="~{fragments/layout :: appHeader}"></div>
+
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <main class="app-main">
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <div class="page-head">
+            <div>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a th:href="@{/admin/dashboard}">Administration</a></li>
+                        <li class="breadcrumb-item"><a th:href="@{/admin/events}">Events</a></li>
+                        <li class="breadcrumb-item active">Registrations</li>
+                    </ol>
+                </nav>
+                <h1 class="page-title mt-1">Event registrations</h1>
+                <p class="page-sub">
+                    <span th:text="${event.title}">Event</span> ·
+                    <span th:text="${#temporals.format(event.eventDate, 'dd MMM yyyy, h:mm a')}">Date</span>
+                </p>
+            </div>
+            <div class="d-flex gap-2">
+                <a class="btn btn-ghost" th:href="@{/admin/events}"><i class="bi bi-arrow-left"></i> All events</a>
+                <a class="btn btn-brand" th:href="@{/admin/events/{id}/edit(id=${event.id})}"><i class="bi bi-pencil"></i> Edit event</a>
+            </div>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <span class="stat-icon bg-soft-green"><i class="bi bi-people"></i></span>
+                    <div>
+                        <div class="stat-value" th:text="${event.activeRegistrationCount}">0</div>
+                        <div class="stat-label">Attendees registered</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <span class="stat-icon bg-soft-blue"><i class="bi bi-person-badge"></i></span>
+                    <div>
+                        <div class="stat-value" th:text="${event.capacity != null ? event.capacity : '∞'}">∞</div>
+                        <div class="stat-label">Capacity</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <span class="stat-icon bg-soft-orange"><i class="bi bi-hourglass-split"></i></span>
+                    <div>
+                        <div class="stat-value" th:text="${event.capacity != null ? event.capacity - event.activeRegistrationCount : '—'}">—</div>
+                        <div class="stat-label">Seats remaining</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h2 class="section-title">Attendee list</h2>
+                <input type="search" class="form-control form-control-sm" style="width: 240px;"
+                       placeholder="Filter attendees…" data-table-filter="#adminAttendeeTable">
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive" th:if="${not #lists.isEmpty(registrations)}">
+                    <table class="table table-hover align-middle mb-0" id="adminAttendeeTable">
+                        <thead>
+                        <tr>
+                            <th>Attendee</th>
+                            <th>Role</th>
+                            <th>Email</th>
+                            <th>Registered on</th>
+                            <th>Status</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="reg : ${registrations}">
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <div th:replace="~{fragments/layout :: avatar(${reg.user}, 'sm')}"></div>
+                                    <div class="min-w-0">
+                                        <a class="fw-600 text-navy d-block" th:href="@{/profile/{id}(id=${reg.user.id})}"
+                                           th:text="${reg.user.fullName}">Name</a>
+                                        <span class="fs-12 text-muted" th:text="${reg.user.headline}">Headline</span>
+                                    </div>
+                                </div>
+                            </td>
+                            <td><span class="badge badge-soft-info" th:text="${reg.user.role.label}">Student</span></td>
+                            <td class="fs-13" th:text="${reg.user.email}">email</td>
+                            <td class="fs-12 text-muted" th:text="${#temporals.format(reg.registrationDate, 'dd MMM yyyy, h:mm a')}">Date</td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${reg.status.name() == 'REGISTERED'} ? 'badge-soft-success' : 'badge-soft-neutral'"
+                                      th:text="${reg.status.name() == 'REGISTERED' ? 'Registered' : 'Cancelled'}">Registered</span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="empty-state" th:if="${#lists.isEmpty(registrations)}">
+                    <div class="icon"><i class="bi bi-person-plus"></i></div>
+                    <h5>No registrations yet</h5>
+                    <p>No one has signed up for this event so far.</p>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<div th:replace="~{fragments/layout :: confirmModal}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

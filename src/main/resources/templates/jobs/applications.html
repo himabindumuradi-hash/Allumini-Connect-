@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Applicants')}"></head>
+<body class="app-body">
+<div th:replace="~{fragments/layout :: appHeader}"></div>
+
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <main class="app-main">
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <div class="page-head">
+            <div>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a th:href="@{/dashboard}">Dashboard</a></li>
+                        <li class="breadcrumb-item"><a th:href="@{/jobs}">Opportunities</a></li>
+                        <li class="breadcrumb-item"><a th:href="@{/jobs/{id}(id=${job.id})}" th:text="${job.jobTitle}">Role</a></li>
+                        <li class="breadcrumb-item active">Applicants</li>
+                    </ol>
+                </nav>
+                <h1 class="page-title mt-1">Applicants</h1>
+                <p class="page-sub">
+                    <span th:text="${job.jobTitle}">Role</span> ·
+                    <span th:text="${job.company}">Company</span> ·
+                    <span th:text="${#lists.size(applications)} + ' applications'">0 applications</span>
+                </p>
+            </div>
+            <a class="btn btn-ghost" th:href="@{/jobs/{id}(id=${job.id})}"><i class="bi bi-arrow-left"></i> Back to role</a>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h2 class="section-title">Applications</h2>
+                <div class="d-flex gap-2">
+                    <input type="search" class="form-control form-control-sm" style="width: 240px;"
+                           placeholder="Filter applicants…" data-table-filter="#applicantsTable">
+                </div>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive" th:if="${not #lists.isEmpty(applications)}">
+                    <table class="table table-hover align-middle mb-0" id="applicantsTable">
+                        <thead>
+                        <tr>
+                            <th>Applicant</th>
+                            <th>Applied on</th>
+                            <th>Resume</th>
+                            <th>Cover note</th>
+                            <th>Status</th>
+                            <th class="text-end">Update</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="app : ${applications}">
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <div th:replace="~{fragments/layout :: avatar(${app.student}, 'sm')}"></div>
+                                    <div class="min-w-0">
+                                        <a class="fw-600 text-navy d-block" th:href="@{/profile/{id}(id=${app.student.id})}"
+                                           th:text="${app.student.fullName}">Student</a>
+                                        <span class="fs-12 text-muted" th:text="${app.student.email}">email</span>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="fs-12 text-muted" th:text="${#temporals.format(app.appliedAt, 'dd MMM yyyy, h:mm a')}">Date</td>
+                            <td>
+                                <a class="btn btn-ghost btn-sm" th:href="@{/files/resume/{id}(id=${app.id})}">
+                                    <i class="bi bi-download"></i> Resume
+                                </a>
+                            </td>
+                            <td style="max-width: 260px;">
+                                <div class="fs-12 text-muted truncate-2"
+                                     th:text="${app.coverNote != null ? app.coverNote : 'No cover note provided.'}">Note</div>
+                            </td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${app.applicationStatus.name() == 'ACCEPTED'} ? 'badge-soft-success' :
+                                                      (${app.applicationStatus.name() == 'SHORTLISTED'} ? 'badge-soft-purple' :
+                                                      (${app.applicationStatus.name() == 'REJECTED'} ? 'badge-soft-danger' :
+                                                      (${app.applicationStatus.name() == 'UNDER_REVIEW'} ? 'badge-soft-warning' : 'badge-soft-info')))"
+                                      th:text="${app.applicationStatus.label}">Applied</span>
+                            </td>
+                            <td class="text-end">
+                                <form class="d-flex gap-1 justify-content-end" th:action="@{/jobs/applications/{id}/status(id=${app.id})}" method="post">
+                                    <input type="hidden" name="jobId" th:value="${job.id}">
+                                    <select class="form-select form-select-sm" name="status" style="width: 150px;">
+                                        <option th:each="s : ${statuses}" th:value="${s}" th:text="${s.label}"
+                                                th:selected="${app.applicationStatus.name() == s.name()}">Applied</option>
+                                    </select>
+                                    <button class="btn btn-brand btn-sm" type="submit">Save</button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="empty-state" th:if="${#lists.isEmpty(applications)}">
+                    <div class="icon"><i class="bi bi-inbox"></i></div>
+                    <h5>No applications yet</h5>
+                    <p>Share this role with students — applications will appear here.</p>
+                    <a class="btn btn-ghost btn-sm" th:href="@{/jobs/{id}(id=${job.id})}">View role</a>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<div th:replace="~{fragments/layout :: confirmModal}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

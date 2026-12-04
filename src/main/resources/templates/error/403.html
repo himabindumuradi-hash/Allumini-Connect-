@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Access denied')}"></head>
+<body class="app-body">
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<div class="error-page">
+    <div class="error-card">
+        <div class="error-code">403</div>
+        <h1 class="mt-2 mb-2" style="font-size:1.5rem;">You do not have access to this page</h1>
+        <p class="text-muted mb-4">
+            This area is restricted to a different role. If you believe you should have access,
+            contact a platform administrator.
+        </p>
+        <div class="d-flex flex-wrap gap-2 justify-content-center">
+            <a class="btn btn-brand" th:href="@{/dashboard}"><i class="bi bi-grid-1x2"></i> Go to dashboard</a>
+            <a class="btn btn-ghost" th:href="@{/}">Back to home</a>
+        </div>
+    </div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Content moderation')}"></head>
+<body class="app-body">
+<div th:replace="~{fragments/layout :: appHeader}"></div>
+
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <main class="app-main">
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <div class="page-head">
+            <div>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a th:href="@{/admin/dashboard}">Administration</a></li>
+                        <li class="breadcrumb-item active">Content moderation</li>
+                    </ol>
+                </nav>
+                <h1 class="page-title mt-1">Content moderation</h1>
+                <p class="page-sub">Review forum discussions and remove content that breaks the rules.</p>
+            </div>
+            <form class="d-flex gap-2" th:action="@{/admin/posts}" method="get">
+                <div class="input-icon">
+                    <i class="bi bi-search"></i>
+                    <input type="search" class="form-control" name="keyword" th:value="${keyword}" placeholder="Search posts…">
+                </div>
+                <button class="btn btn-ghost" type="submit">Search</button>
+                <a class="btn btn-ghost" th:if="${keyword != null}" th:href="@{/admin/posts}" title="Clear"><i class="bi bi-x-lg"></i></a>
+            </form>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="fw-700 text-navy" th:text="${#lists.size(posts)} + ' posts'">0 posts</span>
+            <span class="fs-12 text-muted" th:if="${keyword != null}">Results for “<span th:text="${keyword}">keyword</span>”</span>
+        </div>
+
+        <div th:each="post : ${posts}" class="post-card" th:id="'post-' + ${post.id}">
+            <div class="post-head">
+                <div th:replace="~{fragments/layout :: avatar(${post.user}, '')}"></div>
+                <div class="flex-grow-1 min-w-0">
+                    <a class="post-author d-block" th:href="@{/profile/{id}(id=${post.user.id})}" th:text="${post.user.fullName}">Author</a>
+                    <div class="post-meta">
+                        <span th:text="${post.user.role.label}">Role</span>
+                        <span class="dot-sep"></span>
+                        <span th:text="${#temporals.format(post.createdAt, 'dd MMM yyyy, h:mm a')}">Date</span>
+                    </div>
+                </div>
+                <form th:action="@{/admin/posts/{id}/delete(id=${post.id})}" method="post"
+                      data-confirm="Remove this post and all its comments from the forum?">
+                    <button class="btn btn-danger-soft btn-sm" type="submit"><i class="bi bi-trash"></i> Remove post</button>
+                </form>
+            </div>
+
+            <div class="post-content" th:text="${post.content}">Content</div>
+
+            <div class="post-actions">
+                <span class="post-action"><i class="bi bi-hand-thumbs-up"></i> <span th:text="${#lists.size(post.likes)}">0</span> Likes</span>
+                <span class="post-action"><i class="bi bi-chat"></i> <span th:text="${#lists.size(post.comments)}">0</span> Comments</span>
+                <a class="post-action ms-auto" th:href="@{/forum#post-{id}(id=${post.id})}">Open in forum <i class="bi bi-arrow-up-right"></i></a>
+            </div>
+
+            <div class="comments" th:if="${not #lists.isEmpty(post.comments)}">
+                <div class="comment" th:each="comment : ${post.comments}">
+                    <div th:replace="~{fragments/layout :: avatar(${comment.user}, 'xs')}"></div>
+                    <div class="comment-body">
+                        <div class="d-flex justify-content-between align-items-start gap-2">
+                            <div>
+                                <span class="who" th:text="${comment.user.fullName}">User</span>
+                                <span class="text-muted fs-12 ms-1" th:text="${#temporals.format(comment.createdAt, 'dd MMM, h:mm a')}">time</span>
+                            </div>
+                            <form th:action="@{/admin/comments/{id}/delete(id=${comment.id})}" method="post"
+                                  data-confirm="Remove this comment?">
+                                <input type="hidden" name="postId" th:value="${post.id}">
+                                <button class="btn btn-sm p-0 text-muted" type="submit" title="Remove comment">
+                                    <i class="bi bi-x-lg" style="font-size:.7rem;"></i>
+                                </button>
+                            </form>
+                        </div>
+                        <div th:text="${comment.commentContent}">Comment</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card card-elevated" th:if="${#lists.isEmpty(posts)}">
+            <div class="empty-state">
+                <div class="icon"><i class="bi bi-chat-square-text"></i></div>
+                <h5>No posts found</h5>
+                <p th:text="${keyword != null ? 'No discussions match that search.' : 'The forum is empty right now.'}">Text</p>
+                <a class="btn btn-ghost btn-sm" th:if="${keyword != null}" th:href="@{/admin/posts}">Clear search</a>
+            </div>
+        </div>
+    </main>
+</div>
+
+<div th:replace="~{fragments/layout :: confirmModal}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

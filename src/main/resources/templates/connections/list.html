@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Connections')}"></head>
+<body class="app-body">
+<div th:replace="~{fragments/layout :: appHeader}"></div>
+
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <main class="app-main">
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <div class="page-head">
+            <div>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a th:href="@{/dashboard}">Dashboard</a></li>
+                        <li class="breadcrumb-item active">Connections</li>
+                    </ol>
+                </nav>
+                <h1 class="page-title mt-1">Your connections</h1>
+                <p class="page-sub">Manage requests and keep in touch with your network.</p>
+            </div>
+            <a class="btn btn-brand" th:href="@{/directory}"><i class="bi bi-people"></i> Find alumni</a>
+        </div>
+
+        <ul class="nav nav-pills mb-4 gap-2" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" data-bs-toggle="pill" data-bs-target="#tab-received" type="button" role="tab">
+                    Received
+                    <span class="badge badge-soft-danger ms-1" th:if="${not #lists.isEmpty(received)}" th:text="${#lists.size(received)}">0</span>
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-sent" type="button" role="tab">
+                    Sent
+                    <span class="badge badge-soft-neutral ms-1" th:if="${not #lists.isEmpty(sent)}" th:text="${#lists.size(sent)}">0</span>
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-accepted" type="button" role="tab">
+                    Connected
+                    <span class="badge badge-soft-success ms-1" th:text="${acceptedCount}">0</span>
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content">
+            <!-- Received -->
+            <div class="tab-pane fade show active" id="tab-received" role="tabpanel">
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h2 class="section-title">Pending requests</h2>
+                            <p class="section-sub">People who would like to connect with you.</p>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div th:each="conn : ${received}" class="list-row">
+                            <div th:replace="~{fragments/layout :: avatar(${conn.sender}, '')}"></div>
+                            <div class="flex-grow-1 min-w-0">
+                                <a class="title d-block text-truncate" th:href="@{/profile/{id}(id=${conn.sender.id})}"
+                                   th:text="${conn.sender.fullName}">Name</a>
+                                <div class="meta text-truncate" th:text="${conn.sender.headline}">Headline</div>
+                                <div class="fs-12 text-muted mt-1" th:text="'Requested ' + ${#temporals.format(conn.createdAt, 'dd MMM yyyy')}">Requested</div>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <form th:action="@{/connections/{id}/accept(id=${conn.id})}" method="post">
+                                    <button class="btn btn-brand btn-sm" type="submit"><i class="bi bi-check2"></i> Accept</button>
+                                </form>
+                                <form th:action="@{/connections/{id}/reject(id=${conn.id})}" method="post"
+                                      data-confirm="Decline this connection request?">
+                                    <button class="btn btn-ghost btn-sm" type="submit">Decline</button>
+                                </form>
+                            </div>
+                        </div>
+                        <div class="empty-state py-4" th:if="${#lists.isEmpty(received)}">
+                            <div class="icon"><i class="bi bi-inbox"></i></div>
+                            <h5>No pending requests</h5>
+                            <p class="mb-0">When someone asks to connect, you will see it here.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sent -->
+            <div class="tab-pane fade" id="tab-sent" role="tabpanel">
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h2 class="section-title">Requests you sent</h2>
+                            <p class="section-sub">Waiting for the other person to respond.</p>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div th:each="conn : ${sent}" class="list-row">
+                            <div th:replace="~{fragments/layout :: avatar(${conn.receiver}, '')}"></div>
+                            <div class="flex-grow-1 min-w-0">
+                                <a class="title d-block text-truncate" th:href="@{/profile/{id}(id=${conn.receiver.id})}"
+                                   th:text="${conn.receiver.fullName}">Name</a>
+                                <div class="meta text-truncate" th:text="${conn.receiver.headline}">Headline</div>
+                                <div class="fs-12 text-muted mt-1" th:text="'Sent ' + ${#temporals.format(conn.createdAt, 'dd MMM yyyy')}">Sent</div>
+                            </div>
+                            <span class="badge badge-soft-warning">Pending</span>
+                            <form th:action="@{/connections/{id}/remove(id=${conn.id})}" method="post"
+                                  data-confirm="Cancel this connection request?">
+                                <button class="btn btn-ghost btn-sm" type="submit">Cancel</button>
+                            </form>
+                        </div>
+                        <div class="empty-state py-4" th:if="${#lists.isEmpty(sent)}">
+                            <div class="icon"><i class="bi bi-send"></i></div>
+                            <h5>No outgoing requests</h5>
+                            <p class="mb-2">Find alumni who share your interests and introduce yourself.</p>
+                            <a class="btn btn-brand btn-sm" th:href="@{/directory}">Browse directory</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Accepted -->
+            <div class="tab-pane fade" id="tab-accepted" role="tabpanel">
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h2 class="section-title">Your network</h2>
+                            <p class="section-sub">You can message anyone you are connected with.</p>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-6" th:each="conn : ${accepted}"
+                                 th:with="other=${conn.sender.id == currentUserId ? conn.receiver : conn.sender}">
+                                <div class="card card-elevated h-100">
+                                    <div class="card-body">
+                                        <div class="d-flex align-items-start gap-3">
+                                            <div th:replace="~{fragments/layout :: avatar(${other}, 'lg')}"></div>
+                                            <div class="min-w-0 flex-grow-1">
+                                                <a class="fw-700 text-navy d-block text-truncate" th:href="@{/profile/{id}(id=${other.id})}"
+                                                   th:text="${other.fullName}">Name</a>
+                                                <div class="fs-12 text-muted text-truncate" th:text="${other.headline}">Headline</div>
+                                                <div class="fs-12 text-muted mt-1">
+                                                    <i class="bi bi-calendar-check"></i>
+                                                    Connected <span th:text="${#temporals.format(conn.respondedAt != null ? conn.respondedAt : conn.createdAt, 'dd MMM yyyy')}">date</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="d-flex gap-2 mt-3">
+                                            <a class="btn btn-brand btn-sm flex-grow-1" th:href="@{/messages/{id}(id=${other.id})}">
+                                                <i class="bi bi-chat-dots"></i> Message
+                                            </a>
+                                            <a class="btn btn-ghost btn-sm" th:href="@{/profile/{id}(id=${other.id})}">Profile</a>
+                                            <form th:action="@{/connections/{id}/remove(id=${conn.id})}" method="post"
+                                                  data-confirm="Remove this connection? You will no longer be able to message each other.">
+                                                <button class="btn btn-ghost btn-sm text-danger" type="submit" title="Remove connection">
+                                                    <i class="bi bi-person-dash"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="empty-state py-4" th:if="${#lists.isEmpty(accepted)}">
+                            <div class="icon"><i class="bi bi-people"></i></div>
+                            <h5>Your network is just getting started</h5>
+                            <p class="mb-2">Send a few connection requests to build your network.</p>
+                            <a class="btn btn-brand btn-sm" th:href="@{/directory}">Find alumni</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<div th:replace="~{fragments/layout :: confirmModal}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

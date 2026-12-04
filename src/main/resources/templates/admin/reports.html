@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Reports')}"></head>
+<body class="app-body">
+<div th:replace="~{fragments/layout :: appHeader}"></div>
+
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <main class="app-main">
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <div class="page-head">
+            <div>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a th:href="@{/admin/dashboard}">Administration</a></li>
+                        <li class="breadcrumb-item active">Reports</li>
+                    </ol>
+                </nav>
+                <h1 class="page-title mt-1">Report centre</h1>
+                <p class="page-sub">Community flags raised against posts and members.</p>
+            </div>
+            <div class="d-flex gap-2">
+                <a class="btn" th:classappend="${filter == 'open'} ? 'btn-brand' : 'btn-ghost'" th:href="@{/admin/reports(filter='open')}">
+                    Open <span class="badge badge-light ms-1" th:text="${openCount}">0</span>
+                </a>
+                <a class="btn" th:classappend="${filter != 'open'} ? 'btn-brand' : 'btn-ghost'" th:href="@{/admin/reports}">All reports</a>
+            </div>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <span class="stat-icon bg-soft-red"><i class="bi bi-flag"></i></span>
+                    <div>
+                        <div class="stat-value" th:text="${openCount}">0</div>
+                        <div class="stat-label">Open reports</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <span class="stat-icon bg-soft-blue"><i class="bi bi-list-check"></i></span>
+                    <div>
+                        <div class="stat-value" th:text="${#lists.size(reports)}">0</div>
+                        <div class="stat-label">Reports shown</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <span class="stat-icon bg-soft-green"><i class="bi bi-shield-check"></i></span>
+                    <div>
+                        <div class="stat-value" th:text="${#lists.size(reports.?[status.name() != 'OPEN'])}">0</div>
+                        <div class="stat-label">Resolved / dismissed</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h2 class="section-title">Reports</h2>
+                <span class="fs-12 text-muted" th:text="${filter == 'open' ? 'Showing open reports only' : 'Showing every report'}">Filter</span>
+            </div>
+            <div class="card-body">
+                <div th:each="report : ${reports}" class="list-row align-items-start">
+                    <span class="icon-tile"
+                          th:classappend="${report.status.name() == 'OPEN'} ? 'bg-soft-red' : 'bg-soft-neutral'">
+                        <i class="bi bi-flag"></i>
+                    </span>
+                    <div class="flex-grow-1 min-w-0">
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                            <span class="title" th:text="${report.reason}">Reason</span>
+                            <span class="badge"
+                                  th:classappend="${report.status.name() == 'OPEN'} ? 'badge-soft-danger' :
+                                                  (${report.status.name() == 'RESOLVED'} ? 'badge-soft-success' : 'badge-soft-neutral')"
+                                  th:text="${report.status.name().substring(0,1) + report.status.name().substring(1).toLowerCase()}">Open</span>
+                        </div>
+                        <div class="meta mt-1" th:text="${report.details != null ? report.details : 'No additional details provided.'}">Details</div>
+
+                        <div class="fs-12 text-muted mt-2 d-flex flex-wrap gap-3">
+                            <span>Reported by <span class="fw-600 text-navy" th:text="${report.reporter.fullName}">User</span></span>
+                            <span th:text="${#temporals.format(report.createdAt, 'dd MMM yyyy, h:mm a')}">Date</span>
+                            <span th:if="${report.reportedUser != null}">
+                                Against <a class="fw-600" th:href="@{/profile/{id}(id=${report.reportedUser.id})}"
+                                           th:text="${report.reportedUser.fullName}">User</a>
+                            </span>
+                        </div>
+
+                        <div class="mt-2 p-3 rounded-3" style="background:#f8fafd;" th:if="${report.post != null}">
+                            <div class="fs-12 fw-700 text-muted text-uppercase mb-1" style="letter-spacing:.06em;">Reported post</div>
+                            <div class="fs-13 truncate-2" th:text="${report.post.content}">Post content</div>
+                            <a class="fs-12 fw-600 d-inline-block mt-1" th:href="@{/forum#post-{id}(id=${report.post.id})}">
+                                Open post <i class="bi bi-arrow-up-right"></i>
+                            </a>
+                        </div>
+                        <div class="fs-12 text-muted mt-2" th:if="${report.resolvedAt != null}"
+                             th:text="'Handled on ' + ${#temporals.format(report.resolvedAt, 'dd MMM yyyy, h:mm a')}">Handled</div>
+                    </div>
+
+                    <div class="d-flex flex-column gap-2" th:if="${report.status.name() == 'OPEN'}">
+                        <form th:action="@{/admin/reports/{id}/resolve(id=${report.id})}" method="post">
+                            <button class="btn btn-brand btn-sm w-100" type="submit"><i class="bi bi-check2"></i> Resolve</button>
+                        </form>
+                        <form th:action="@{/admin/reports/{id}/dismiss(id=${report.id})}" method="post"
+                              data-confirm="Dismiss this report as unfounded?">
+                            <button class="btn btn-ghost btn-sm w-100" type="submit">Dismiss</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="empty-state" th:if="${#lists.isEmpty(reports)}">
+                    <div class="icon"><i class="bi bi-shield-check"></i></div>
+                    <h5 th:text="${filter == 'open' ? 'No open reports' : 'No reports yet'}">No reports</h5>
+                    <p class="mb-0" th:text="${filter == 'open' ? 'The community is in good shape — nothing needs moderation.' : 'When members flag content, it will appear here.'}">Text</p>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<div th:replace="~{fragments/layout :: confirmModal}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

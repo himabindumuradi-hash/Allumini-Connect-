@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('My applications')}"></head>
+<body class="app-body">
+<div th:replace="~{fragments/layout :: appHeader}"></div>
+
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <main class="app-main">
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <div class="page-head">
+            <div>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a th:href="@{/student/dashboard}">Dashboard</a></li>
+                        <li class="breadcrumb-item"><a th:href="@{/jobs}">Opportunities</a></li>
+                        <li class="breadcrumb-item active">My applications</li>
+                    </ol>
+                </nav>
+                <h1 class="page-title mt-1">My applications</h1>
+                <p class="page-sub">Track every role you have applied to and where you stand.</p>
+            </div>
+            <a class="btn btn-brand" th:href="@{/jobs}"><i class="bi bi-search"></i> Find opportunities</a>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <span class="stat-icon bg-soft-blue"><i class="bi bi-file-earmark-text"></i></span>
+                    <div>
+                        <div class="stat-value" th:text="${#lists.size(applications)}">0</div>
+                        <div class="stat-label">Total applications</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <span class="stat-icon bg-soft-orange"><i class="bi bi-hourglass-split"></i></span>
+                    <div>
+                        <div class="stat-value"
+                             th:text="${#lists.size(applications.?[applicationStatus.name() == 'APPLIED' or applicationStatus.name() == 'UNDER_REVIEW'])}">0</div>
+                        <div class="stat-label">In progress</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <span class="stat-icon bg-soft-green"><i class="bi bi-trophy"></i></span>
+                    <div>
+                        <div class="stat-value"
+                             th:text="${#lists.size(applications.?[applicationStatus.name() == 'SHORTLISTED' or applicationStatus.name() == 'ACCEPTED'])}">0</div>
+                        <div class="stat-label">Shortlisted / accepted</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h2 class="section-title">Application history</h2>
+                <span class="fs-12 text-muted" th:text="${#lists.size(applications)} + ' applications'">0</span>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive" th:if="${not #lists.isEmpty(applications)}">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                        <tr>
+                            <th>Role</th>
+                            <th>Company</th>
+                            <th>Applied on</th>
+                            <th>Resume</th>
+                            <th>Status</th>
+                            <th class="text-end"></th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="app : ${applications}">
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="job-logo" style="width:38px;height:38px;font-size:.85rem;"
+                                         th:text="${#strings.substring(app.job.company, 0, 1)}">G</div>
+                                    <div class="min-w-0">
+                                        <a class="fw-600 text-navy d-block text-truncate" th:href="@{/jobs/{id}(id=${app.job.id})}"
+                                           th:text="${app.job.jobTitle}">Role</a>
+                                        <span class="fs-12 text-muted" th:text="${app.job.location}">Location</span>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="fs-13" th:text="${app.job.company}">Company</td>
+                            <td class="fs-12 text-muted" th:text="${#temporals.format(app.appliedAt, 'dd MMM yyyy')}">Date</td>
+                            <td>
+                                <a class="fs-12 fw-600" th:href="@{/files/resume/{id}(id=${app.id})}"
+                                   th:text="${app.resumeOriginalName != null ? app.resumeOriginalName : 'Download'}">resume.pdf</a>
+                            </td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${app.applicationStatus.name() == 'ACCEPTED'} ? 'badge-soft-success' :
+                                                      (${app.applicationStatus.name() == 'SHORTLISTED'} ? 'badge-soft-purple' :
+                                                      (${app.applicationStatus.name() == 'REJECTED'} ? 'badge-soft-danger' :
+                                                      (${app.applicationStatus.name() == 'UNDER_REVIEW'} ? 'badge-soft-warning' : 'badge-soft-info')))"
+                                      th:text="${app.applicationStatus.label}">Applied</span>
+                            </td>
+                            <td class="text-end">
+                                <a class="btn btn-ghost btn-sm" th:href="@{/jobs/{id}(id=${app.job.id})}">View role</a>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="empty-state" th:if="${#lists.isEmpty(applications)}">
+                    <div class="icon"><i class="bi bi-file-earmark-text"></i></div>
+                    <h5>No applications yet</h5>
+                    <p>Browse opportunities shared by alumni and apply with your resume.</p>
+                    <a class="btn btn-brand btn-sm" th:href="@{/jobs}">Explore opportunities</a>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<div th:replace="~{fragments/layout :: confirmModal}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

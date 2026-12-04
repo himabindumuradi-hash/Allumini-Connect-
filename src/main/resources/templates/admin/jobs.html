@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Job moderation')}"></head>
+<body class="app-body">
+<div th:replace="~{fragments/layout :: appHeader}"></div>
+
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <main class="app-main">
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <div class="page-head">
+            <div>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a th:href="@{/admin/dashboard}">Administration</a></li>
+                        <li class="breadcrumb-item active">Jobs</li>
+                    </ol>
+                </nav>
+                <h1 class="page-title mt-1">Job moderation</h1>
+                <p class="page-sub">Review, close or remove opportunity postings.</p>
+            </div>
+            <span class="badge badge-soft-info align-self-center" th:text="${#lists.size(jobs)} + ' postings'">0 postings</span>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h2 class="section-title">All opportunities</h2>
+                <input type="search" class="form-control form-control-sm" style="width: 240px;"
+                       placeholder="Filter jobs…" data-table-filter="#jobsTable">
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive" th:if="${not #lists.isEmpty(jobs)}">
+                    <table class="table table-hover align-middle mb-0" id="jobsTable">
+                        <thead>
+                        <tr>
+                            <th>Role</th>
+                            <th>Posted by</th>
+                            <th>Location</th>
+                            <th>Deadline</th>
+                            <th>Applicants</th>
+                            <th>Status</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="job : ${jobs}">
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="job-logo" style="width:38px;height:38px;font-size:.85rem;"
+                                         th:text="${#strings.substring(job.company, 0, 1)}">G</div>
+                                    <div class="min-w-0">
+                                        <a class="fw-600 text-navy d-block text-truncate" th:href="@{/jobs/{id}(id=${job.id})}"
+                                           th:text="${job.jobTitle}">Role</a>
+                                        <span class="fs-12 text-muted" th:text="${job.company}">Company</span>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="fs-13" th:text="${job.alumni.fullName}">Poster</td>
+                            <td class="fs-13" th:text="${job.location}">Location</td>
+                            <td>
+                                <div class="fs-13" th:text="${#temporals.format(job.applicationDeadline, 'dd MMM yyyy')}">Date</div>
+                                <span class="fs-12" th:classappend="${job.daysLeft <= 3} ? 'text-danger' : 'text-muted'"
+                                      th:text="${job.daysLeft >= 0 ? job.daysLeft + ' days left' : 'Expired'}">12 days</span>
+                            </td>
+                            <td>
+                                <a class="fw-700 text-navy" th:href="@{/jobs/{id}/applications(id=${job.id})}"
+                                   th:text="${#lists.size(job.applications)}">0</a>
+                            </td>
+                            <td>
+                                <span class="badge" th:classappend="${job.open} ? 'badge-soft-success' : 'badge-soft-neutral'"
+                                      th:text="${job.open ? 'Open' : 'Closed'}">Open</span>
+                            </td>
+                            <td class="text-end">
+                                <div class="dropdown">
+                                    <button class="btn btn-ghost btn-sm" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                        <i class="bi bi-three-dots"></i>
+                                    </button>
+                                    <ul class="dropdown-menu dropdown-menu-end">
+                                        <li><a class="dropdown-item" th:href="@{/jobs/{id}(id=${job.id})}"><i class="bi bi-eye"></i> View role</a></li>
+                                        <li><a class="dropdown-item" th:href="@{/jobs/{id}/applications(id=${job.id})}"><i class="bi bi-people"></i> Applicants</a></li>
+                                        <li>
+                                            <form th:action="@{/admin/jobs/{id}/toggle(id=${job.id})}" method="post">
+                                                <button class="dropdown-item w-100" type="submit">
+                                                    <i class="bi bi-toggle2-on"></i>
+                                                    <span th:text="${job.active ? 'Close applications' : 'Reopen posting'}">Toggle</span>
+                                                </button>
+                                            </form>
+                                        </li>
+                                        <li><hr class="dropdown-divider"></li>
+                                        <li>
+                                            <form th:action="@{/admin/jobs/{id}/delete(id=${job.id})}" method="post"
+                                                  data-confirm="Delete this job posting and all its applications?">
+                                                <button class="dropdown-item w-100 text-danger" type="submit"><i class="bi bi-trash"></i> Delete</button>
+                                            </form>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="empty-state" th:if="${#lists.isEmpty(jobs)}">
+                    <div class="icon"><i class="bi bi-briefcase"></i></div>
+                    <h5>No job postings yet</h5>
+                    <p>Opportunities posted by alumni will appear here.</p>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<div th:replace="~{fragments/layout :: confirmModal}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

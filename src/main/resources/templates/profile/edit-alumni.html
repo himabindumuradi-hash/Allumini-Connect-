@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Edit alumni profile')}"></head>
+<body class="app-body">
+<div th:replace="~{fragments/layout :: appHeader}"></div>
+
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <main class="app-main">
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <div class="page-head">
+            <div>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a th:href="@{/alumni/dashboard}">Dashboard</a></li>
+                        <li class="breadcrumb-item active">Edit profile</li>
+                    </ol>
+                </nav>
+                <h1 class="page-title mt-1">Edit your professional profile</h1>
+                <p class="page-sub">Keep it current — students use this page to decide who to reach out to.</p>
+            </div>
+            <a class="btn btn-ghost" th:href="@{/profile/{id}(id=${currentUser.id})}"><i class="bi bi-eye"></i> View public profile</a>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <!-- Photo -->
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <div class="d-flex flex-wrap align-items-center gap-3">
+                            <div th:replace="~{fragments/layout :: avatar(${currentUser}, 'lg')}"></div>
+                            <div class="flex-grow-1">
+                                <h2 class="section-title mb-1">Profile photo</h2>
+                                <p class="section-sub mb-0">JPG, PNG or WEBP · up to 3 MB.</p>
+                            </div>
+                            <form th:action="@{/profile/photo}" method="post" enctype="multipart/form-data" class="d-flex gap-2 align-items-center">
+                                <input type="file" class="form-control form-control-sm" name="photo" accept="image/png,image/jpeg,image/webp" required
+                                       style="max-width: 230px;">
+                                <button class="btn btn-brand btn-sm" type="submit"><i class="bi bi-upload"></i> Upload</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <form th:action="@{/profile/edit/alumni}" th:object="${alumniProfileForm}" method="post" novalidate>
+                    <div class="card mb-4">
+                        <div class="card-header"><h2 class="section-title">Professional details</h2></div>
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label" for="currentCompany">Current company</label>
+                                    <input type="text" class="form-control" th:field="*{currentCompany}" id="currentCompany"
+                                           placeholder="e.g. Google">
+                                    <div class="text-danger fs-12 mt-1" th:if="${#fields.hasErrors('currentCompany')}" th:errors="*{currentCompany}"></div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label" for="jobTitle">Job title</label>
+                                    <input type="text" class="form-control" th:field="*{jobTitle}" id="jobTitle"
+                                           placeholder="e.g. Senior Software Engineer">
+                                    <div class="text-danger fs-12 mt-1" th:if="${#fields.hasErrors('jobTitle')}" th:errors="*{jobTitle}"></div>
+                                </div>
+                                <div class="col-md-7">
+                                    <label class="form-label" for="department">Department</label>
+                                    <input type="text" class="form-control" th:field="*{department}" id="department"
+                                           placeholder="e.g. Computer Science">
+                                    <div class="text-danger fs-12 mt-1" th:if="${#fields.hasErrors('department')}" th:errors="*{department}"></div>
+                                </div>
+                                <div class="col-md-5">
+                                    <label class="form-label" for="graduationYear">Graduation year</label>
+                                    <input type="number" class="form-control" th:field="*{graduationYear}" id="graduationYear" min="1950" max="2100">
+                                    <div class="text-danger fs-12 mt-1" th:if="${#fields.hasErrors('graduationYear')}" th:errors="*{graduationYear}"></div>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label" for="experienceYears">Years of experience</label>
+                                    <input type="number" class="form-control" th:field="*{experienceYears}" id="experienceYears" min="0" max="60">
+                                    <div class="text-danger fs-12 mt-1" th:if="${#fields.hasErrors('experienceYears')}" th:errors="*{experienceYears}"></div>
+                                </div>
+                                <div class="col-md-8">
+                                    <label class="form-label" for="location">Location</label>
+                                    <input type="text" class="form-control" th:field="*{location}" id="location"
+                                           placeholder="e.g. Bengaluru, India">
+                                    <div class="text-danger fs-12 mt-1" th:if="${#fields.hasErrors('location')}" th:errors="*{location}"></div>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label" for="education">Education summary</label>
+                                    <textarea class="form-control" th:field="*{education}" id="education" rows="2"
+                                              placeholder="Degree, institution and years"></textarea>
+                                    <div class="text-danger fs-12 mt-1" th:if="${#fields.hasErrors('education')}" th:errors="*{education}"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card mb-4">
+                        <div class="card-header"><h2 class="section-title">About &amp; skills</h2></div>
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <div class="col-12">
+                                    <label class="form-label" for="bio">Bio</label>
+                                    <textarea class="form-control" th:field="*{bio}" id="bio" rows="5" maxlength="2000"
+                                              placeholder="Share your career story and how you like to help students."></textarea>
+                                    <div class="text-danger fs-12 mt-1" th:if="${#fields.hasErrors('bio')}" th:errors="*{bio}"></div>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label" for="skills">Skills</label>
+                                    <input type="text" class="form-control" th:field="*{skills}" id="skills"
+                                           placeholder="Java, System Design, Product Strategy, Figma…">
+                                    <div class="form-text">Comma separated. Shared skills boost your mentorship match score.</div>
+                                    <div class="text-danger fs-12 mt-1" th:if="${#fields.hasErrors('skills')}" th:errors="*{skills}"></div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label" for="phone">Phone</label>
+                                    <input type="text" class="form-control" th:field="*{phone}" id="phone" placeholder="+91 98765 43210">
+                                    <div class="text-danger fs-12 mt-1" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label" for="linkedinUrl">LinkedIn URL</label>
+                                    <input type="url" class="form-control" th:field="*{linkedinUrl}" id="linkedinUrl"
+                                           placeholder="https://linkedin.com/in/you">
+                                    <div class="text-danger fs-12 mt-1" th:if="${#fields.hasErrors('linkedinUrl')}" th:errors="*{linkedinUrl}"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card mb-4">
+                        <div class="card-header"><h2 class="section-title">Mentorship</h2></div>
+                        <div class="card-body">
+                            <div class="form-check form-switch mb-3">
+                                <input class="form-check-input" type="checkbox" role="switch" th:field="*{mentoringAvailable}" id="mentoringAvailable">
+                                <label class="form-check-label" for="mentoringAvailable">
+                                    <span class="fw-600 text-navy">I am available to mentor students</span>
+                                    <span class="d-block fs-12 text-muted">You will appear in student mentor recommendations.</span>
+                                </label>
+                            </div>
+                            <label class="form-label" for="mentorshipAreas">Mentorship areas</label>
+                            <input type="text" class="form-control" th:field="*{mentorshipAreas}" id="mentorshipAreas"
+                                   placeholder="Career guidance, System design, Interview preparation…">
+                            <div class="text-danger fs-12 mt-1" th:if="${#fields.hasErrors('mentorshipAreas')}" th:errors="*{mentorshipAreas}"></div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2">
+                        <a class="btn btn-ghost" th:href="@{/profile/{id}(id=${currentUser.id})}">Cancel</a>
+                        <button class="btn btn-brand" type="submit"><i class="bi bi-check2"></i> Save changes</button>
+                    </div>
+                </form>
+
+                <!-- Experience -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <div>
+                            <h2 class="section-title"><i class="bi bi-briefcase text-royal me-1"></i> Work experience</h2>
+                            <p class="section-sub">Add your career history for a richer profile.</p>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div th:each="exp : ${profile.experiences}" class="list-row align-items-start">
+                            <span class="icon-tile bg-soft-blue"><i class="bi bi-building"></i></span>
+                            <div class="flex-grow-1">
+                                <div class="title" th:text="${exp.jobTitle}">Title</div>
+                                <div class="meta">
+                                    <span th:text="${exp.company}">Company</span>
+                                    <span class="dot-sep"></span>
+                                    <span th:text="${exp.period}">Period</span>
+                                </div>
+                                <div class="fs-12 text-muted mt-1" th:if="${exp.description != null}" th:text="${exp.description}">Description</div>
+                            </div>
+                            <form th:action="@{/profile/experience/{id}/delete(id=${exp.id})}" method="post"
+                                  data-confirm="Remove this experience entry?">
+                                <button class="btn btn-ghost btn-sm text-danger" type="submit"><i class="bi bi-trash"></i></button>
+                            </form>
+                        </div>
+                        <div class="text-muted fs-13 py-2" th:if="${#lists.isEmpty(profile.experiences)}">No experience entries yet.</div>
+
+                        <div class="divider"></div>
+                        <div class="form-section-title"><i class="bi bi-plus-circle"></i> Add experience</div>
+                        <form th:action="@{/profile/experience}" th:object="${experienceForm}" method="post" novalidate>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label" for="expCompany">Company</label>
+                                    <input type="text" class="form-control" th:field="*{company}" id="expCompany" placeholder="Company name">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label" for="expTitle">Job title</label>
+                                    <input type="text" class="form-control" th:field="*{jobTitle}" id="expTitle" placeholder="Job title">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label" for="expStart">Start year</label>
+                                    <input type="number" class="form-control" th:field="*{startYear}" id="expStart" min="1950" max="2100" placeholder="2021">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label" for="expEnd">End year</label>
+                                    <input type="number" class="form-control" th:field="*{endYear}" id="expEnd" min="1950" max="2100" placeholder="2024">
+                                </div>
+                                <div class="col-md-4 d-flex align-items-end">
+                                    <div class="form-check mb-2">
+                                        <input class="form-check-input" type="checkbox" th:field="*{current}" id="expCurrent">
+                                        <label class="form-check-label" for="expCurrent">Current role</label>
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label" for="expDescription">Description</label>
+                                    <textarea class="form-control" th:field="*{description}" id="expDescription" rows="2"
+                                              placeholder="What did you work on?"></textarea>
+                                </div>
+                            </div>
+                            <button class="btn btn-soft btn-sm mt-3" type="submit"><i class="bi bi-plus-lg"></i> Add experience</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Education -->
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h2 class="section-title"><i class="bi bi-mortarboard text-royal me-1"></i> Education</h2>
+                            <p class="section-sub">Your academic history beyond the university.</p>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div th:each="edu : ${profile.educations}" class="list-row align-items-start">
+                            <span class="icon-tile bg-soft-purple"><i class="bi bi-mortarboard"></i></span>
+                            <div class="flex-grow-1">
+                                <div class="title" th:text="${edu.degree != null ? edu.degree : 'Degree'}">Degree</div>
+                                <div class="meta">
+                                    <span th:text="${edu.institution}">Institution</span>
+                                    <span th:if="${edu.fieldOfStudy != null}" th:text="' · ' + ${edu.fieldOfStudy}">Field</span>
+                                    <span class="dot-sep"></span>
+                                    <span th:text="${edu.period}">Period</span>
+                                </div>
+                            </div>
+                            <form th:action="@{/profile/education/{id}/delete(id=${edu.id})}" method="post"
+                                  data-confirm="Remove this education entry?">
+                                <button class="btn btn-ghost btn-sm text-danger" type="submit"><i class="bi bi-trash"></i></button>
+                            </form>
+                        </div>
+                        <div class="text-muted fs-13 py-2" th:if="${#lists.isEmpty(profile.educations)}">No education entries yet.</div>
+
+                        <div class="divider"></div>
+                        <div class="form-section-title"><i class="bi bi-plus-circle"></i> Add education</div>
+                        <form th:action="@{/profile/education}" th:object="${educationForm}" method="post" novalidate>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label" for="eduInstitution">Institution</label>
+                                    <input type="text" class="form-control" th:field="*{institution}" id="eduInstitution" placeholder="Institution name">
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label" for="eduDegree">Degree</label>
+                                    <input type="text" class="form-control" th:field="*{degree}" id="eduDegree" placeholder="B.Tech">
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label" for="eduField">Field of study</label>
+                                    <input type="text" class="form-control" th:field="*{fieldOfStudy}" id="eduField" placeholder="Computer Science">
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label" for="eduStart">Start year</label>
+                                    <input type="number" class="form-control" th:field="*{startYear}" id="eduStart" min="1950" max="2100" placeholder="2012">
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label" for="eduEnd">End year</label>
+                                    <input type="number" class="form-control" th:field="*{endYear}" id="eduEnd" min="1950" max="2100" placeholder="2016">
+                                </div>
+                            </div>
+                            <button class="btn btn-soft btn-sm mt-3" type="submit"><i class="bi bi-plus-lg"></i> Add education</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card mb-4 sticky-side">
+                    <div class="card-body text-center">
+                        <div class="progress-ring mx-auto" th:attr="data-percent=${completion != null ? completion.percentage : 0}">
+                            <div class="inner" th:text="${completion != null ? completion.percentage : 0} + '%'">80%</div>
+                        </div>
+                        <h3 class="mt-3 mb-1" style="font-size:1rem;">Profile strength</h3>
+                        <p class="fs-13 text-muted">Complete profiles appear higher in student recommendations.</p>
+                        <div class="text-start mt-3" th:if="${completion != null}">
+                            <div class="d-flex align-items-center gap-2 fs-13 mb-2" th:each="item : ${completion.missing}">
+                                <i class="bi bi-circle text-muted"></i> <span class="text-muted" th:text="${item}">Missing item</span>
+                            </div>
+                            <div class="d-flex align-items-center gap-2 fs-13 mb-2" th:each="item : ${completion.completed}">
+                                <i class="bi bi-check-circle-fill text-success"></i> <span th:text="${item}">Done</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-body">
+                        <h3 class="section-title mb-2"><i class="bi bi-patch-check text-royal"></i> Verification</h3>
+                        <p class="fs-13 text-muted mb-0">
+                            Alumni verification is reviewed by platform administrators. A verified badge helps
+                            students trust your profile and increases mentorship requests.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<div th:replace="~{fragments/layout :: confirmModal}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>
