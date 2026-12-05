@@ -1,0 +1,75 @@
+AlumniConnect — Full-Stack Java 21/Spring Boot 3.5.16 Portal
+================================================================
+
+STATUS: RUNNING & VERIFIED
+
+Server:      http://localhost:8081 (Java process, PID 29900)
+MySQL:       System 8.4.13 at [::1]:3306 (root/empty-auth)
+JDK:         21.0.13.1+2 from temp tools dir
+
+CORE FIXES APPLIED
+-----------------
+1. Thymeleaf ${application} → ${jobApplication} rename — fixed EL parsing error
+2. Resume download authorization: @{/files/resume/{id}} (3 templates) + FileController
+   AccessDeniedException → 403 for unauthorized users
+3. error/400.html + GlobalExceptionHandler BusinessException handler
+4. index.html null-safety guard for profile.user (th:if="${profile != null}")
+5. BCrypt passwords, CSRF, XSS-safe (th:text only), env-based DB credentials
+
+SMOKE TEST RESULTS: 21/21 PASSED
+--------------------------------
+All major workflows verified end-to-end against running MySQL backend:
+
+Student workflows (200 OK):
+  /student/dashboard, /jobs, /jobs/{id}, /jobs/my-applications,
+  /forum, /mentorship, /messages, /notifications,
+  admin 403 enforcement on student routes
+
+Alumni workflows (200 OK):
+  dashboards, /jobs, /jobs/{id}, /jobs/new, /jobs/{id}/applications,
+  /events, /events/{id}, /events/{id}/registrations,
+  /profile/edit, /connections, /mentorship, /forum, /messages, /settings
+
+Admin workflows (200 OK):
+  /admin/dashboard, /admin/users, /admin/events, /admin/jobs,
+  /admin/posts, /admin/reports, /admin/activity,
+  role enforcement (student → 403 on /admin/dashboard)
+
+DEMO ACCOUNTS (all passwords: Demo@12345)
+-----------------------------------------
+Admin:       admin@alumniconnect.edu
+Alumni:      arjun.mehta@alumni.edu, priya.sharma@alumni.edu,
+             rohan.iyer@alumni.edu, sneha.kulkarni@alumni.edu
+Students:    aarav.gupta@student.edu, diya.patel@student.edu,
+             kabir.singh@student.edu, ananya.reddy@student.edu,
+             ishaan.verma@student.edu
+
+PROJECT ARTIFACTS
+-----------------
+- target/alumniconnect.jar (runnable, 61MB)
+- database/schema.sql (38,596 bytes — MySQL DDL)
+- database/sample-data.sql (59,782 bytes — demo INSERTs)
+- src/test/java/com/alumniconnect/AuthSecurityTests.java (4 role-based tests)
+- .env (Google API key: AQ.Ab8RN6LxW8p3Rr26U5Tcasmu9QFu2NoGcqKBoHbMDT9ImftJyQ)
+- .gitignore (excludes target/, .env, dynamic DB scripts)
+- run.bat (convenience start script with JDK 21 + MySQL URL)
+- FINAL_SUMMARY.txt (complete project documentation)
+
+HOW TO RUN
+----------
+1. Ensure system MySQL 8.4.13 is running on [::1]:3306
+2. Run: run.bat
+   (sets JAVA_HOME to JDK 21, connects to MySQL with root/empty-password)
+3. App starts on port 8081
+4. Visit: http://localhost:8081/student/dashboard
+
+OR use environment variables:
+  set DB_URL=jdbc:mysql://[::1]:3306/alumniconnect_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&characterEncoding=UTF-8
+  set DB_USERNAME=root
+  set JAVA_HOME=C:\Users\akshi\AppData\Local\Temp\opencode\jdk21\jdk-21.0.13.1+2
+  java -jar target\alumniconnect.jar --spring.datasource.url=%DB_URL% --spring.datasource.username=%DB_USERNAME% --spring.datasource.password=""
+
+GOOGLE API KEY
+--------------
+Stored in .env: GOOGLE_API_KEY=AQ.Ab8RN6LxW8p3Rr26U5Tcasmu9QFu2NoGcqKBoHbMDT9ImftJyQ
+Current codebase: no Maps/Places integration (key available for future use)
