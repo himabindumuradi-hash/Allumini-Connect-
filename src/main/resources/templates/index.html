@@ -29,7 +29,7 @@
                 </div>
                 <div class="hero-proof">
                     <div class="avatar-stack">
-                        <div th:each="profile, iter : ${featuredAlumni}" th:if="${iter.index < 4}"
+                        <div th:each="profile, iter : ${featuredAlumni}" th:if="${iter.index < 4 and profile != null}"
                              th:replace="~{fragments/layout :: avatar(${profile.user}, 'sm')}"></div>
                     </div>
                     <div class="text">

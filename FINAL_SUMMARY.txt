@@ -4,7 +4,7 @@ AlumniConnect — University Alumni Networking Portal
 COMPLETE — All features implemented, tested, and verified.
 
 BUILD:      mvn -B -DskipTests package → BUILD SUCCESS
-RUNTIME:    java -jar target/alumniconnect.jar (port 8080, MySQL [::1]:3306)
+RUNTIME:    java -jar target/alumniconnect.jar (port 8081, MySQL [::1]:3306)
 
 CORE FIXES
 ----------

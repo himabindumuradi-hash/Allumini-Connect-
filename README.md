@@ -96,7 +96,7 @@ The application reads credentials from environment variables, with development-f
 | `DB_URL` | `jdbc:mysql://localhost:3306/alumniconnect_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&characterEncoding=UTF-8` | JDBC URL |
 | `DB_USERNAME` | `root` | Database user |
 | `DB_PASSWORD` | *(empty)* | Database password |
-| `SERVER_PORT` | `8080` | HTTP port |
+| `SERVER_PORT` | `8081` | HTTP port |
 | `UPLOAD_DIR` | `uploads` | Root folder for photos and resumes |
 | `SEED_DEMO_DATA` | `true` | Seed sample users/content on first start |
 | `DEMO_PASSWORD` | `Demo@12345` | Password for every seeded account |
@@ -125,7 +125,7 @@ mvn -DskipTests package
 java -jar target/alumniconnect.jar
 ```
 
-Open <http://localhost:8080>.
+Open <http://localhost:8081>.
 
 On first start the schema is created by Hibernate and `DataSeeder` inserts realistic sample data
 (users, profiles, connections, mentorship requests, posts, jobs, applications, events, messages and
@@ -332,7 +332,7 @@ The test classes are:
 | --- | --- |
 | `Access denied for user 'root'@'localhost'` | Set `DB_USERNAME` / `DB_PASSWORD` to valid MySQL credentials. |
 | `Unknown database 'alumniconnect_db'` | Create the database first, or set `DB_URL` to an existing schema. |
-| Port 8080 already in use | Set `SERVER_PORT` to another port. |
+| Port 8081 already in use | Set `SERVER_PORT` to another port. |
 | Uploaded files not visible | Ensure the process can write to `UPLOAD_DIR`; the default is `./uploads`. |
 | Demo data missing | Delete the schema or set `SEED_DEMO_DATA=true`; seeding only runs on an empty `users` table. |
 | Remember-me cookie not working | Set `REMEMBER_ME_KEY` to a non-default value; the default is for development only. |
