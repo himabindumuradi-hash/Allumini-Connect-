@@ -1,24 +1,2 @@
-# AlumniConnect - .gitignore
-# --------------------------------------------
-# Built artifacts
-target/
-*.jar
 
-# Database scripts (generated from running instance)
-database/schema_dynamic.sql
-database/sample_data_dynamic.sql
-
-# Environment variables (never commit real secrets!)
-.env
-
-# IDE files
-*.iml
-.idea/
-.vscode/
-
-# OS generated files
-.DS_Store
-Thumbs.db
-
-# Uploads directory (tracked only if needed, usually gitignored)
-uploads/
+**/*
